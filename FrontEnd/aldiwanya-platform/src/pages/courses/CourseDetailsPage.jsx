@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom"
 import {
   BookOpen,
   CheckCircle,
+  Crown,
   Heart,
   LockKeyhole,
   PlayCircle,

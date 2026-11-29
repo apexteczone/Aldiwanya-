@@ -4,7 +4,7 @@ import {
   Calendar,
   CheckCircle,
   FileText,
-  Home,
+  Crown,
   Mail,
   Phone,
   PlayCircle,
@@ -14,7 +14,7 @@ import {
 import usePlatform from "../../hooks/usePlatform";
 import AccountAvatar from '../../components/common/AccountAvatar';
 import useResource from "../../hooks/useResource";
-import { date } from "../../utils/platform";
+import { date, price } from "../../utils/platform";
 import {
   CourseCard,
   Empty,

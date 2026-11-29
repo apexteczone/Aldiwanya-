@@ -4,7 +4,6 @@ import { safeNext } from "../../utils/returnTo";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import {
-  BookOpen,
   Check,
   Crown,
   FileText,
