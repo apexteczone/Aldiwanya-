@@ -53,12 +53,12 @@ export default function AccountPage() {
                 required
                 minLength={name === "fullName" ? 3 : undefined}
                 pattern={
-                  name === "phoneNumber" ? "\\+965[569][0-9]{7}" : undefined
+                  name === "phoneNumber" ? "\\+[1-9][0-9]{7,14}" : undefined
                 }
               />
             </label>
           ))}
-          <small>رقم الجوال الكويتي يبدأ بـ +965.</small>
+          <small>اكتب رقم الجوال بصيغته الدولية، مثل ‎+965XXXXXXXX.</small>
           {message && (
             <p role="status" className="form-success">
               {message}

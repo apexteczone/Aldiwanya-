@@ -470,47 +470,6 @@
 .reference-home .home-dark .site-empty p {
   color: #d4e5f6;
 }
-.reference-home .home-benefits {
-  padding: 24px 0;
-  background: linear-gradient(#fff, #f1f9ff);
-}
-.reference-home .home-benefits-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-}
-.reference-home .home-benefit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  padding: 13px 10px;
-  background: #eef7fd;
-  border: 1px solid #e0edf7;
-  border-radius: 12px;
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
-}
-.reference-home .home-benefit > span {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  border-radius: 50%;
-  background: #fff;
-  border: 1px solid #d2e6f2;
-  box-shadow: 0 2px 7px #1c548a12;
-  color: #1a5c91;
-}
-.reference-home .home-benefit h3 {
-  font-size: 15px;
-}
-.reference-home .home-benefit p {
-  font-size: 13px;
-  color: #496a88;
-}
 .reference-home .home-join {
   padding: 25px 24px 28px;
   min-height: 170px;
@@ -538,10 +497,6 @@
     box-shadow:
       0 0 0 4px #2dbbff22,
       0 18px 32px #000c2680;
-  }
-  .reference-home .home-benefit:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 22px #126aa21a;
   }
   .reference-home .home-grade-row:hover {
     border-color: var(--grade-color);
@@ -615,17 +570,6 @@
     grid-template-columns: 1.1fr 0.9fr 1fr;
     gap: 16px;
   }
-  .reference-home .home-benefits-grid {
-    gap: 12px;
-  }
-  .reference-home .home-benefit {
-    gap: 8px;
-  }
-  .reference-home .home-benefit > span {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
-  }
 }
 @media (max-width: 800px) {
   .reference-home .home-math-hero {
@@ -680,9 +624,6 @@
     width: auto;
   }
   .reference-home .home-videos .card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .reference-home .home-benefits-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -812,21 +753,12 @@
   .reference-home .home-videos .card-grid {
     grid-template-columns: 1fr;
   }
-  .reference-home .home-benefits-grid {
-    gap: 10px;
-  }
-  .reference-home .home-benefit {
-    flex-direction: column;
-    text-align: center;
-    gap: 10px;
-    padding: 15px 8px;
-  }
   .reference-home .home-join h2 {
     font-size: 23px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reference-home :is(.home-trial-card, .home-benefit) {
+  .reference-home .home-trial-card {
     transition: none;
     transform: none !important;
   }

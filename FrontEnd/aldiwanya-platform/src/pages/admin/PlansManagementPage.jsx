@@ -258,13 +258,11 @@ export default function PlansManagementPage() {
                   value={form.durationMonths}
                   onChange={change}
                 >
-                  {[1, 3, 6, 12].map((m) => (
+                  {[1, 3, 6].map((m) => (
                     <option value={m} key={m}>
                       {m === 1
                         ? "شهر واحد"
-                        : m === 12
-                          ? "12 شهرًا"
-                          : `${m} أشهر`}
+                        : `${m} أشهر`}
                     </option>
                   ))}
                 </select>

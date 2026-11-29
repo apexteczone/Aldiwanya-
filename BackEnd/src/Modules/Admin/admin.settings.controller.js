@@ -54,6 +54,15 @@ export const settingsSchema = Joi.object({
           "رقم الهاتف يجب أن يحتوي على 5 إلى 12 رقمًا فقط.",
       }),
     address: optionalText(300),
+    whatsappUrl: url(["wa.me", "whatsapp.com", "api.whatsapp.com", "web.whatsapp.com"]).required().messages({ "any.invalid": "أدخل رابط واتساب آمنًا يبدأ بـ HTTPS من wa.me أو whatsapp.com." }),
+    liveStreamUrl: Joi.string().trim().max(2048).allow("").custom((value, helpers) => {
+      if (!value) return value;
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol !== "https:" || parsed.username || parsed.password || !parsed.hostname.includes(".")) return helpers.error("any.invalid");
+        return parsed.href;
+      } catch { return helpers.error("any.invalid"); }
+    }).messages({ "any.invalid": "أدخل رابط بث مباشر آمنًا يبدأ بـ HTTPS." }).required(),
   }),
   socialLinks: Joi.object({
     facebook: url(["facebook.com", "m.facebook.com", "fb.com"]).required(),

@@ -14,7 +14,7 @@ export const createPlanSchema = joi.object({
 
   durationMonths: joi
     .number()
-    .valid(1, 3, 6, 12)
+    .valid(1, 3, 6)
     .required(),
 
   amountMinor: joi

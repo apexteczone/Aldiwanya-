@@ -188,23 +188,6 @@ export default function PlansPage() {
                   : "الدفع غير متاح حاليًا. المعاينات والمكتبة المجانية متاحة للجميع."}
             </p>
           </div>
-          <div className="site-panel">
-            <h3>مميزات الاشتراك</h3>
-            <ul className="feature-list">
-              <li>
-                <BookOpen />
-                الوصول إلى المحتوى المشمول بالخطة
-              </li>
-              <li>
-                <PlayCircle />
-                مشاهدة الدروس المسجلة
-              </li>
-              <li>
-                <FileText />
-                المكتبة المجانية متاحة للجميع
-              </li>
-            </ul>
-          </div>
           <div className="soft-panel">
             <h3>تجربة مجانية قبل الاشتراك</h3>
             <p>شاهد المعاينات المجانية المنشورة.</p>
@@ -227,7 +210,7 @@ export default function PlansPage() {
           <ResourceState resource={resource}>
             {resource.data?.length ? (
               <div className="card-grid plan-grid">
-                {resource.data.map((p) => (
+                {resource.data.filter((p) => Number(p.durationMonths) !== 12).map((p) => (
                   <PlanCard
                     key={p._id}
                     plan={p}

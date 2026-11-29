@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FileText, Grid2X2, Search, ShieldCheck } from "lucide-react";
+import { FileText, Search, ShieldCheck } from "lucide-react";
 import useResource from "../../hooks/useResource";
 import {
   Empty,
@@ -9,39 +9,32 @@ import {
   PdfCard,
   ResourceState,
 } from "../../components/common/PlatformUI";
-const categoryName = (value = "") =>
-  ["exam", "exams", "امتحان", "امتحانات", "اختبارات"].includes(
-    String(value ?? "")
-      .trim()
-      .toLowerCase(),
-  )
-    ? "امتحانات"
-    : value;
+const pdfTypes = ["مذكرة", "أوراق عمل", "مراجعة", "امتحانات", "ملخص"];
+const normalizePdfType = (value = "") => {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if (["exam", "exams", "امتحان", "امتحانات", "اختبار", "اختبارات"].includes(normalized)) return "امتحانات";
+  if (["ملخصات", "ملخص"].includes(normalized)) return "ملخص";
+  if (["ورقة عمل", "أوراق عمل", "اوراق عمل"].includes(normalized)) return "أوراق عمل";
+  return normalized;
+};
 export default function LibraryPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const category = categoryName(searchParams.get("category") || "");
-  const setCategory = (value) =>
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (value) next.set("category", value);
-      else next.delete("category");
-      return next;
-    });
+  const [searchParams] = useSearchParams();
+  const [selectedType, setSelectedType] = useState(
+    normalizePdfType(searchParams.get("type") || searchParams.get("category") || ""),
+  );
   const resource = useResource("/library/pdfs"),
+    gradesResource = useResource("/grades"),
     [query, setQuery] = useState(""),
     [sort, setSort] = useState("newest"),
+    [gradeId, setGradeId] = useState(searchParams.get("grade") || ""),
     [page, setPage] = useState(1);
-  const pdfs = resource.data || [],
-    categories = [
-      ...new Set(
-        [...pdfs.map((p) => categoryName(p.type)), category].filter(Boolean),
-      ),
-    ];
+  const pdfs = resource.data || [], grades = gradesResource.data || [];
   const filtered = pdfs
     .filter(
       (p) =>
-        (!category || categoryName(p.type) === category) &&
-        `${p.title} ${p.description} ${p.course?.title || ""}`
+        (!selectedType || normalizePdfType(p.type) === selectedType) &&
+        (!gradeId || String(p.course?.grade?._id || p.course?.grade || "") === gradeId) &&
+        `${p.title} ${p.description} ${p.type || ""} ${p.course?.title || ""}`
           .toLowerCase()
           .includes(query.toLowerCase()),
     )
@@ -56,73 +49,35 @@ export default function LibraryPage() {
     <>
       <Hero
         title="المكتبة المجانية"
-        subtitle="ملفات PDF تعليمية مجانية للزوار والطلاب على حد سواء"
+        subtitle="ملفات PDF تعليمية مجانية متاحة للجميع"
         compact
       />
       <section className="site-container section">
-        <div className="category-panel">
-          <h2>تصفح حسب التصنيف</h2>
-          <div className="category-grid">
-            <button
-              className={!category ? "active" : ""}
-              onClick={() => {
-                setCategory("");
-                setPage(1);
-              }}
-            >
-              <Grid2X2 />
-              الكل
-            </button>
-            {categories.map((c) => (
-              <button
-                className={category === c ? "active" : ""}
-                key={c}
-                onClick={() => {
-                  setCategory(c);
-                  setPage(1);
-                }}
-              >
-                <FileText />
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="library-layout">
           <aside>
             <div className="quote-card">
               <BookQuote />
             </div>
-            <div className="site-panel">
-              <h3>الفئات المتاحة</h3>
-              {categories.length ? (
-                categories.map((c) => (
-                  <button
-                    className="filter-choice"
-                    key={c}
-                    onClick={() => {
-                      setCategory(c);
-                      setPage(1);
-                    }}
-                  >
-                    {c}
-                    <span>
-                      {pdfs.filter((p) => categoryName(p.type) === c).length}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p>ستظهر التصنيفات مع الملفات المنشورة.</p>
-              )}
-            </div>
             <div className="soft-panel">
               <ShieldCheck size={38} />
               <h3>المعرفة للجميع</h3>
-              <p>كل المذكرات مجانية، ويمكنك تحميلها بدون حساب أو اشتراك.</p>
+              <p>كل المذكرات مجانية ومتاحة للجميع.</p>
             </div>
           </aside>
           <div>
             <div className="catalog-toolbar">
+              <select
+                aria-label="تصفية حسب نوع الملف"
+                value={selectedType}
+                onChange={(e) => { setSelectedType(e.target.value); setPage(1); }}
+              >
+                <option value="">كل أنواع الملفات</option>
+                {pdfTypes.map((type) => <option key={type} value={normalizePdfType(type)}>{type}</option>)}
+              </select>
+              <select aria-label="تصفية حسب الصف" value={gradeId} onChange={(e) => { setGradeId(e.target.value); setPage(1); }}>
+                <option value="">كل الصفوف</option>
+                {grades.map((grade) => <option key={grade._id} value={grade._id}>{grade.name}</option>)}
+              </select>
               <div className="input-wrap">
                 <Search size={19} />
                 <input
@@ -156,7 +111,7 @@ export default function LibraryPage() {
                 </div>
               ) : (
                 <Empty icon={FileText}>
-                  {category === "امتحانات" && !query
+                  {selectedType === "امتحانات" && !query
                     ? "لا توجد اختبارات منشورة بعد."
                     : pdfs.length
                       ? "لا توجد ملفات تطابق البحث."

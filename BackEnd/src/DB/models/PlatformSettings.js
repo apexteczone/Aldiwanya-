@@ -19,6 +19,8 @@ const generalSchema = new mongoose.Schema(
     },
     phoneNumber: text(15),
     address: text(300),
+    liveStreamUrl: text(2048),
+    whatsappUrl: text(2048),
   },
   { _id: false },
 );

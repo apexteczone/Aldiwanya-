@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Play, Pause, Volume2, VolumeX, Maximize } from "lucide-react";
+import { ExternalLink, Play, Pause, Volume2, VolumeX, Maximize } from "lucide-react";
 import { youtubeId, videoSource } from "../../utils/videoSource";
 let youtubeReady;
 function loadYouTube() {
@@ -205,6 +205,8 @@ export default function VideoPlayer({
         style={{ width: "100%", aspectRatio: "16/9", border: 0 }}
       />
     );
+  if (source.kind === "external")
+    return <a className="external-video-link" href={source.src} target="_blank" rel="noreferrer"><ExternalLink size={21} />فتح البث أو الفيديو على المنصة الأصلية</a>;
   return (
     <video
       src={source.src}

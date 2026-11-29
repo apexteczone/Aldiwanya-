@@ -5,7 +5,6 @@ import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom"
 import {
   BookOpen,
   CheckCircle,
-  Crown,
   Heart,
   LockKeyhole,
   PlayCircle,
@@ -127,14 +126,13 @@ export function CourseView({ course, preview=false, initialLessonId }) {
                 <span>{course.durationHours} ساعة</span>
               )}
             </div>
-            <Link className="site-button full" to={lesson?"/plans?next="+encodeURIComponent("/lessons/"+lesson._id):"/plans"}>
-              <Crown size={17} />
-              عرض الاشتراكات
-            </Link>
+            {!preview && <Link className="site-button full" to={`/courses/${course._id}/preview`}>
+              تصفح دروس المادة
+            </Link>}
           </div>
           <div className="soft-panel">
             <h3>محتوى مجاني متاح</h3>
-            <p>جرّب المعاينات المنشورة قبل الاشتراك.</p>
+            <p>شاهد الدروس والمعاينات المتاحة للمادة.</p>
             <Link
               to={`/courses/${course._id}/preview`}
               className="site-button light full"
@@ -189,12 +187,9 @@ export function CourseView({ course, preview=false, initialLessonId }) {
               <div>
                 <h3>هذه معاينة من المحتوى التعليمي</h3>
                 <p>
-                  المعاينات المنشورة هنا مجانية. الاشتراك يتيح المحتوى المدفوع.
+                  المعاينات المنشورة متاحة للجميع، وبقية الدروس متاحة بعد تسجيل الدخول.
                 </p>
               </div>
-              <Link to={lesson?"/plans?next="+encodeURIComponent("/lessons/"+lesson._id):"/plans"} className="site-button">
-                خطط الاشتراك
-              </Link>
             </div>
           ) : (
             <>
@@ -280,7 +275,7 @@ function LessonPlayer({lesson,courseId,preview,profile,activity,onActivity,autoR
   api.get('/lessons/'+lesson._id+'/playback',{quiet:true}).then(r=>{if(live)setResource({loading:false,data:r.data.data,error:'',status:200});}).catch(e=>{
    if(!live)return;
    const status=e.response?.status;
-   if(autoRedirect&&[401,403].includes(status)){navigate((status===401?'/login':'/plans')+'?next='+encodeURIComponent('/lessons/'+lesson._id),{replace:true});return;}
+   if(autoRedirect&&status===401){navigate('/login?next='+encodeURIComponent('/lessons/'+lesson._id),{replace:true});return;}
    setResource({loading:false,data:null,status,error:[401,403].includes(status)?'':errorMessage(e)});
   });
   return()=>{live=false;};
@@ -297,15 +292,14 @@ function LessonPlayer({lesson,courseId,preview,profile,activity,onActivity,autoR
  }
  const data=resource.data;
  return <ResourceState resource={{...resource,retry:()=>setRevision(v=>v+1)}}>
-  {data?<><div className="video-stage"><VideoPlayer videoId={data.videoId} title={data.title} onPlay={recordStart}/></div>
-   <div className="video-title"><span className="access-badge">{data.isFreePreview?'درس مجاني':'محتوى المشتركين'}</span>
+  {data?<><div className="video-stage"><VideoPlayer videoId={data.videoId} src={data.videoUrl} title={data.title} onPlay={recordStart}/></div>
+   <div className="video-title"><span className="access-badge">{data.isFreePreview?'درس مجاني':'درس تعليمي'}</span>
     {profile?<button className="icon-button" disabled={busy} aria-label={activity?.favoriteLessons.some(l=>l._id===lesson._id)?'إزالة من المفضلة':'إضافة إلى المفضلة'} onClick={favorite}><Heart size={21} fill={activity?.favoriteLessons.some(l=>l._id===lesson._id)?'currentColor':'none'}/></button>:<Link to={'/login?next='+encodeURIComponent(next)}>سجّل الدخول لحفظ المفضلة</Link>}
    </div>
    {message&&<p role="alert" className="form-error">{message}</p>}
-  </>:preview?<Empty icon={PlayCircle}>اختر درسًا مجانيًا من محتويات المادة لعرض المعاينة.</Empty>:<div className="site-empty">
-    <LockKeyhole size={42}/><h3>{resource.status===401?'سجّل الدخول لمشاهدة هذا الدرس':'هذا الدرس متاح للمشتركين'}</h3>
-    <p>ستعود لنفس الدرس بعد إتمام الخطوات.</p>
-    <Link className="site-button" to={(resource.status===401?'/login':'/plans')+'?next='+encodeURIComponent(next)}>{resource.status===401?'تسجيل الدخول':'عرض خطط الاشتراك'}</Link>
+  </>:preview?<Empty icon={PlayCircle}>اختر درسًا متاحًا من محتويات المادة لعرضه.</Empty>:<div className="site-empty">
+    <LockKeyhole size={42}/><h3>{resource.status===401?'سجّل الدخول لمشاهدة هذا الدرس':'تعذر إتاحة هذا الدرس حاليًا'}</h3>
+    {resource.status===401&&<Link className="site-button" to={'/login?next='+encodeURIComponent(next)}>تسجيل الدخول</Link>}
    </div>}
  </ResourceState>;
 }

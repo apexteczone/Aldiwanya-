@@ -3,7 +3,6 @@ import {
   BookOpen,
   Calendar,
   CheckCircle,
-  Crown,
   FileText,
   Home,
   Mail,
@@ -15,13 +14,12 @@ import {
 import usePlatform from "../../hooks/usePlatform";
 import AccountAvatar from '../../components/common/AccountAvatar';
 import useResource from "../../hooks/useResource";
-import { activeSubscription, date, price } from "../../utils/platform";
+import { date } from "../../utils/platform";
 import {
   CourseCard,
   Empty,
   Hero,
   PdfCard,
-  PlanCard,
   ResourceState,
   SectionTitle,
   SupportBanner,
@@ -29,12 +27,10 @@ import {
 } from "../../components/common/PlatformUI";
 export default function DashboardPage() {
   const { profile } = usePlatform(),
-    user = profile.user,
-    current = activeSubscription(profile.subscriptions);
+    user = profile.user;
   const courses = useResource("/courses"),
     activity = useResource("/student/activity"),
-    pdfs = useResource("/library/pdfs"),
-    plans = useResource("/plan/getActivePlans");
+    pdfs = useResource("/library/pdfs");
   const started = (courses.data || []).filter((c) =>
     activity.data?.startedCourses.includes(c._id),
   );
@@ -84,23 +80,6 @@ export default function DashboardPage() {
             ))}
           </div>
           <div className="site-panel">
-            <h3>حالة الاشتراك</h3>
-            <div className="soft-panel">
-              <strong>{current?.planId?.title || "لا يوجد اشتراك نشط"}</strong>
-              {current && (
-                <>
-                  <span className="status-badge">نشط</span>
-                  <p>
-                    {date(current.startsAt)} — {date(current.endsAt)}
-                  </p>
-                </>
-              )}
-              <Link to="/subscriptions" className="site-button light full">
-                إدارة الاشتراك
-              </Link>
-            </div>
-          </div>
-          <div className="site-panel">
             <h3>الإحصائيات السريعة</h3>
             <ResourceState resource={activity}>
               <div className="profile-detail">
@@ -126,14 +105,6 @@ export default function DashboardPage() {
               <User />
               إعدادات الحساب
             </Link>
-            <Link className="quick-link" to="/library">
-              <FileText />
-              المكتبة المجانية
-            </Link>
-            <Link className="quick-link" to="/previews">
-              <PlayCircle />
-              المعاينات المجانية
-            </Link>
             {user.role === "Admin" && (
               <Link className="quick-link" to="/admin/dashboard">
                 لوحة الإدارة
@@ -144,11 +115,7 @@ export default function DashboardPage() {
         <div className="dashboard-main">
           <nav className="dashboard-tabs">
             {[
-              ["/dashboard", "الرئيسية", Home],
               ["/courses", "المحتوى التعليمي", BookOpen],
-              ["/previews", "فيديوهات", PlayCircle],
-              ["/library", "المكتبة المجانية", FileText],
-              ["/subscriptions", "الاشتراكات", Crown],
               ["/account", "حسابي", User],
             ].map(([to, label, Icon]) => (
               <Link key={to} to={to}>
@@ -157,31 +124,6 @@ export default function DashboardPage() {
               </Link>
             ))}
           </nav>
-          <div className="dashboard-plans">
-            <div className="site-panel">
-              <h2>خطط الاشتراك المتاحة</h2>
-              <ResourceState resource={plans}>
-                {plans.data?.length ? (
-                  <div className="card-grid">
-                    {plans.data.map((p) => (
-                      <PlanCard key={p._id} plan={p} />
-                    ))}
-                  </div>
-                ) : (
-                  <Empty>لا توجد خطط متاحة حاليًا.</Empty>
-                )}
-              </ResourceState>
-            </div>
-            <div className="current-plan">
-              <Crown size={35} />
-              <h3>اشتراكك الحالي</h3>
-              <strong>{current?.planId?.title || "لا يوجد اشتراك نشط"}</strong>
-              {current && <p>تاريخ الانتهاء: {date(current.endsAt)}</p>}
-              <Link to="/subscriptions" className="site-button outline">
-                إدارة الاشتراك
-              </Link>
-            </div>
-          </div>
           <section className="section">
             <SectionTitle title="المحتوى التعليمي الخاص بك" to="/courses" />
             <ResourceState resource={courses}>

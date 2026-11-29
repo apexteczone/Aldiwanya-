@@ -21,3 +21,7 @@ BackEnd/uploads/
 BackEnd/uploads-e2e/
 test-results/
 playwright-report/
+
+# Local preview-only MongoDB data and logs
+.local-mongo-data/
+.local-mongo-*.log

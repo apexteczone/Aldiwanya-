@@ -4,6 +4,7 @@ import api from "../services/api";
 
 export function PlatformProvider({ children }) {
   const [profile, setProfile] = useState(null);
+  const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const refresh = useCallback(async () => {
@@ -38,6 +39,19 @@ export function PlatformProvider({ children }) {
     };
   }, []);
   useEffect(() => {
+    let active = true;
+    const loadSettings = () => api.get("/public/settings", { quiet: true })
+      .then((response) => { if (active) setSettings(response.data.data); })
+      .catch(() => {});
+    const settingsUpdated = (event) => {
+      if (event.detail) setSettings(event.detail);
+      else loadSettings();
+    };
+    loadSettings();
+    window.addEventListener("platform-settings-updated", settingsUpdated);
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
     const expire = () => setProfile(null);
     window.addEventListener("session-expired", expire);
     return () => window.removeEventListener("session-expired", expire);
@@ -64,7 +78,7 @@ export function PlatformProvider({ children }) {
   }
   return (
     <PlatformContext.Provider
-      value={{ profile, loading, error, refresh, login, logout }}
+      value={{ profile, settings, loading, error, refresh, login, logout }}
     >
       {children}
     </PlatformContext.Provider>

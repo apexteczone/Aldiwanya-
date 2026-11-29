@@ -1,6 +1,5 @@
 import LessonPage from '../pages/lessons/LessonPage';
 import RouteTitle from '../components/common/PageTitle';
-import PaymentReturnPage from '../pages/payment/PaymentReturnPage';
 import {lazy,Suspense} from 'react';
 // import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
@@ -8,8 +7,10 @@ import HomePage from '../pages/home/HomePage';
 import AccessPage from '../pages/auth/AccessPage';
 import CoursesPage from '../pages/courses/CoursesPage';
 import LibraryPage from '../pages/library/LibraryPage';
-import PlansPage from '../pages/plans/PlansPage';
-import DashboardPage, {SubscriptionHistory} from '../pages/dashboard/DashboardPage';
+import DashboardPage from '../pages/dashboard/DashboardPage';
+// import PaymentReturnPage from '../pages/payment/PaymentReturnPage';
+// import PlansPage from '../pages/plans/PlansPage';
+// import {SubscriptionHistory} from '../pages/dashboard/DashboardPage';
 import AccountPage from '../pages/dashboard/AccountPage';
 import PreviewsPage from '../pages/courses/PreviewsPage';
 import InfoPage from '../pages/home/InfoPage';
@@ -23,8 +24,8 @@ import { AdminLayout } from '../layouts/AdminLayout';
 const GradesManager=lazy(()=>import('../pages/admin/GradesManager'));
 const AddGrade=lazy(()=>import('../pages/admin/AddGrade'));
 const AdminDashboardPage=lazy(()=>import('../pages/admin/AdminDashboardPage'));
-const PaymentsPage=lazy(()=>import('../pages/admin/PaymentsPage'));
-const SubscriptionsPage=lazy(()=>import('../pages/admin/SubscriptionsPage'));
+// const PaymentsPage=lazy(()=>import('../pages/admin/PaymentsPage'));
+// const SubscriptionsPage=lazy(()=>import('../pages/admin/SubscriptionsPage'));
 const StudentsPage=lazy(()=>import('../pages/admin/StudentsPage'));
 const PdfManagementPage=lazy(()=>import('../pages/admin/PdfManagementPage'));
 const UploadPdfPage=lazy(()=>import('../pages/admin/UploadPdfPage'));
@@ -66,7 +67,8 @@ export default function AppRoutes() {
               
               
               <Route path="lessons" element={<LessonsManagementPage />} />
-              <Route path="plans" element={<Navigate to="/admin/subscriptions" replace />} />
+              {/* Legacy billing route disabled while this feature is paused. */}
+              <Route path="plans" element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="video" element={<Navigate to="/admin/lessons" replace />} />
               <Route path="upload" element={<Navigate to="/admin/lessons" replace />} />
               <Route path="lessons/new" element={<LessonsManagementPage />} />
@@ -81,8 +83,10 @@ export default function AppRoutes() {
 
               
               <Route path="students" element={<StudentsPage />} />
-              <Route path="subscriptions" element={<SubscriptionsPage />} />
-              <Route path="payments" element={<PaymentsPage />} />
+              {/* <Route path="subscriptions" element={<SubscriptionsPage />} /> */}
+              {/* <Route path="payments" element={<PaymentsPage />} /> */}
+              <Route path="subscriptions" element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="payments" element={<Navigate to="/admin/dashboard" replace />} />
               
               
               <Route path="grades" element={<GradesManager/>} />
@@ -103,18 +107,21 @@ export default function AppRoutes() {
       <Route path="/register" element={<AccessPage key="register" register />} />
       <Route path="/dashboard" element={<StudentGuard><DashboardPage /></StudentGuard>} />
       <Route path="/account" element={<StudentGuard><AccountPage /></StudentGuard>} />
-      <Route path="/subscriptions" element={<StudentGuard><SubscriptionHistory /></StudentGuard>} />
+      {/* <Route path="/subscriptions" element={<StudentGuard><SubscriptionHistory /></StudentGuard>} /> */}
+      <Route path="/subscriptions" element={<Navigate to="/dashboard" replace />} />
       <Route path="/courses" element={<CoursesPage />} />
       <Route path="/lessons/:id" element={<LessonPage />} />
-      <Route path="/payment/return" element={<PaymentReturnPage />} />
-      <Route path="/plans" element={<PlansPage />} />
+      {/* <Route path="/payment/return" element={<PaymentReturnPage />} /> */}
+      {/* <Route path="/plans" element={<PlansPage />} /> */}
+      <Route path="/payment/return" element={<Navigate to="/" replace />} />
+      <Route path="/plans" element={<Navigate to="/" replace />} />
       <Route path="/library" element={<LibraryPage />} />
       <Route path="/previews" element={<PreviewsPage />} />
       <Route path="/forgot-password" element={<PasswordPage />} />
       <Route path="/reset-password" element={<PasswordPage reset />} />
       <Route path="/courses/:id" element={<CourseDetailsPage />} />
       <Route path="/courses/:id/preview" element={<CourseDetailsPage preview />} />
-      {['about','contact','privacy','terms'].map(type=><Route key={type} path={'/'+type} element={<InfoPage type={type}/>}/>)}
+      {['about','contact','privacy','terms','faq'].map(type=><Route key={type} path={'/'+type} element={<InfoPage type={type}/>}/>)}
       <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes></Suspense></>

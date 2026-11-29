@@ -3,14 +3,14 @@ import Course from '../../DB/models/Course.js';
 import Module from '../../DB/models/Module.js';
 import Lesson from '../../DB/models/Lesson.js';
 import Grade from '../../DB/models/Grade.js';
-import {hasSubscription} from '../Subscription/subscription.service.js';
+// import {hasSubscription} from '../Subscription/subscription.service.js';
 export const visibleCourse={status:{$in:['published','active']}};
 const valid=id=>{if(!mongoose.isValidObjectId(id))throw new Error('Content not found',{cause:404});};
 // Explicit allowlist also protects future private fields added to the schema.
 export const toPublicLesson=l=>({
  _id:l._id,courseId:l.courseId,moduleId:l.moduleId,title:l.title,description:l.description,
  thumbnailUrl:l.thumbnailUrl,durationSeconds:l.durationSeconds,isFreePreview:l.isFreePreview,
- position:l.position,status:l.status,hasVideo:Boolean(l.videoId),createdAt:l.createdAt,
+ position:l.position,status:l.status,hasVideo:Boolean(l.videoId||l.videoUrl),createdAt:l.createdAt,
 });
 export async function getPublicGrades(req,res){
  const data=await Grade.find({status:'active'}).select('name description position').sort({position:1,name:1,_id:1}).lean();
@@ -51,14 +51,14 @@ export async function getPublishedLessonById(req,res){
  res.json({success:true,data:{lesson:toPublicLesson(lesson),course,module}});
 }
 export async function assertPlaybackAccess(lesson,user){
- if(!lesson.videoId)throw new Error('لم يُضف فيديو لهذا الدرس بعد.',{cause:404});
+ if(!lesson.videoId&&!lesson.videoUrl)throw new Error('لم يُضف فيديو لهذا الدرس بعد.',{cause:404});
  if(lesson.isFreePreview)return;
  if(!user)throw Object.assign(new Error('سجّل الدخول لمشاهدة الدرس.',{cause:401}),{publicCode:'LOGIN_REQUIRED'});
- if(user.role!=='Admin'&&!await hasSubscription(user._id))throw Object.assign(new Error('تحتاج اشتراكًا فعالًا لمشاهدة الدرس.',{cause:403}),{publicCode:'SUBSCRIPTION_REQUIRED'});
+ // if(user.role!=='Admin'&&!await hasSubscription(user._id))throw Object.assign(new Error('تحتاج اشتراكًا فعالًا لمشاهدة الدرس.',{cause:403}),{publicCode:'SUBSCRIPTION_REQUIRED'});
 }
 export async function getLessonPlayback(req,res){
  const {lesson}=await publishedLesson(req.params.id);
  await assertPlaybackAccess(lesson,req.user);
  res.set('Cache-Control','private, no-store');
- res.json({success:true,data:{...toPublicLesson(lesson),provider:'youtube',videoId:lesson.videoId}});
+ res.json({success:true,data:{...toPublicLesson(lesson),provider:lesson.videoId?'youtube':'external',videoId:lesson.videoId,videoUrl:lesson.videoUrl||''}});
 }

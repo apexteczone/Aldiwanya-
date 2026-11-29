@@ -20,7 +20,10 @@ export async function createPdf(data,file) {
  await validateParents(data.course,data.lesson);
  return PDF.create({...data,isFreePreview:true,lesson:data.lesson||null,pdfUrl:uploadedPath(file)});
 }
-export const getAllPdfsAdmin=()=>PDF.find().populate('course','title').populate('lesson','title').sort({createdAt:-1});
+export const getAllPdfsAdmin=()=>PDF.find()
+ .populate({path:'course',select:'title grade',populate:{path:'grade',select:'name legacyNumber'}})
+ .populate('lesson','title')
+ .sort({createdAt:-1});
 export async function getPdfsByCourse(courseId) {await validateParents(courseId);return PDF.find({course:courseId,status:'active'}).populate('lesson','title').sort({createdAt:-1});}
 export async function getPdfById(id) {checkId(id);const pdf=await PDF.findById(id).populate('course','title').populate('lesson','title');if(!pdf) throw new Error('PDF not found',{cause:404});return pdf;}
 export async function updatePdf(id,data,file) {

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import api from "../../services/api";
 import VideoPlayer from "../../components/common/VideoPlayer";
-import { youtubeId } from "../../utils/videoSource";
+import { youtubeId, videoSource } from "../../utils/videoSource";
 import {
   ReferenceHeader,
   ReferenceTable,
@@ -112,9 +112,9 @@ export default function LessonsManagementPage() {
       internalNotes: row.internalNotes || "",
       position: (row.position ?? 0) + 1,
       status: row.status,
-      youtubeUrl: row.videoId
+      youtubeUrl: row.videoUrl || (row.videoId
         ? "https://www.youtube.com/watch?v=" + row.videoId
-        : "",
+        : ""),
       durationSeconds: row.durationSeconds || 0,
       isFreePreview: !!row.isFreePreview,
     });
@@ -140,8 +140,8 @@ export default function LessonsManagementPage() {
   }
   async function save(e) {
     e.preventDefault();
-    if (!youtubeId(form.youtubeUrl)) {
-      setError("أدخل رابط فيديو YouTube صحيحًا.");
+    if (!videoSource(form.youtubeUrl)) {
+      setError("أدخل رابط فيديو أو بث مباشر HTTPS صالحًا.");
       return;
     }
     setBusy(true);
@@ -266,7 +266,7 @@ export default function LessonsManagementPage() {
                 </label>
                 <label className="ref-field ref-full">
                   <span>
-                    رابط فيديو YouTube <em>*</em>
+                    رابط فيديو أو بث مباشر <em>*</em>
                   </span>
                   <span className="ref-input-icon">
                     <Link2 size={20} />
@@ -274,10 +274,10 @@ export default function LessonsManagementPage() {
                       type="url"
                       dir="ltr"
                       name="youtubeUrl"
-                      aria-label="رابط فيديو YouTube"
+                      aria-label="رابط فيديو أو بث مباشر"
                       required
                       maxLength={2048}
-                      placeholder="https://www.youtube.com/watch?v=..."
+                      placeholder="رابط YouTube أو منصة بث أخرى (HTTPS)"
                       value={form.youtubeUrl}
                       onChange={(e) => {
                         change(e);
@@ -286,7 +286,7 @@ export default function LessonsManagementPage() {
                     />
                   </span>
                   <small>
-                    ارفع الفيديو على YouTube بوضع «غير مُدرج»، ثم ضع رابطه هنا.
+                    يقبل YouTube وروابط البث من المنصات الأخرى. قد يُفتح الرابط الخارجي في صفحة المنصة إذا لم يسمح بالتضمين.
                   </small>
                 </label>
                 <label className="ref-field">
@@ -367,7 +367,7 @@ export default function LessonsManagementPage() {
                     checked={form.isFreePreview}
                     onChange={change}
                   />
-                  الدرس مجاني — متاح للجميع بدون اشتراك
+                  إتاحة معاينة الدرس للجميع
                 </label>
               </div>
               <div className="ref-actions">
@@ -397,10 +397,11 @@ export default function LessonsManagementPage() {
           <h2>معاينة فيديو الدرس</h2>
           <p>راجع الفيديو قبل نشره للطلاب.</p>
           <div className="ref-video-stage">
-            {previewId ? (
+            {form.youtubeUrl ? (
               <VideoPlayer
-                key={previewId}
+                key={previewId || form.youtubeUrl}
                 videoId={previewId}
+                src={form.youtubeUrl}
                 title={preview?.title || form.title}
               />
             ) : (
@@ -421,8 +422,8 @@ export default function LessonsManagementPage() {
             }
           >
             {(preview?.isFreePreview ?? form.isFreePreview)
-              ? "متاح مجانًا"
-              : "يتطلب اشتراكًا فعالًا"}
+              ? "معاينة عامة"
+              : "متاح للطلاب المسجلين"}
           </span>
         </aside>
       </section>
@@ -473,7 +474,7 @@ export default function LessonsManagementPage() {
                       "ref-badge " + (l.isFreePreview ? "green" : "blue")
                     }
                   >
-                    {l.isFreePreview ? "مجاني" : "اشتراك"}
+                    {l.isFreePreview ? "عام" : "للطلاب"}
                   </span>
                 </td>
                 <td>{(l.position ?? 0) + 1}</td>

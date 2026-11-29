@@ -30,7 +30,6 @@ export default function PdfManagementPage() {
   // حالات الفلاتر والبحث
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
 
@@ -48,11 +47,25 @@ export default function PdfManagementPage() {
       try {
         const token = sessionStorage.getItem('token') || localStorage.getItem('token');
         const res = await axios.get('/admin/pdfs', {
-          headers: { Authorization: `Bearer ${token}` },
-          params: { page: currentPage, search: searchQuery }
+          headers: { Authorization: `Bearer ${token}` }
         });
         if (res.data) {
-          setPdfData(res.data.data.map(p=>({...p,id:p._id,subject:p.course?.title||'',level:'',type:'مذكرة',date:p.createdAt?.slice(0,10),size:'PDF',downloads:0})));
+          setPdfData((res.data.data || []).map((p) => {
+            const grade = p.course?.grade;
+            return {
+              ...p,
+              id: p._id,
+              fileName: p.title,
+              subject: p.course?.title || '—',
+              grade: grade?.name || (grade?.legacyNumber ? `الصف ${grade.legacyNumber}` : '—'),
+              gradeId: grade?._id || '',
+              type: p.type || '—',
+              fileSize: p.fileSize ? `${(p.fileSize / (1024 * 1024)).toFixed(1)} MB` : '—',
+              downloadsCount: p.downloadsCount ?? '—',
+              uploadDate: p.createdAt?.slice(0, 10) || '—',
+              status: p.status || 'inactive',
+            };
+          }));
         }
       } catch (err) {
         console.error('خطأ في جلب بيانات الملفات:', err);
@@ -62,7 +75,19 @@ export default function PdfManagementPage() {
     };
 
     fetchPdfs();
-  }, [currentPage, searchQuery]);
+  }, []);
+
+  const gradeOptions = [...new Map(pdfData.filter((pdf) => pdf.gradeId).map((pdf) => [pdf.gradeId, { id: pdf.gradeId, label: pdf.grade }])).values()];
+  const typeOptions = [...new Set(pdfData.map((pdf) => pdf.type).filter((type) => type && type !== '—'))];
+  const filteredPdfData = pdfData.filter((pdf) =>
+    (!selectedLevel || pdf.gradeId === selectedLevel) &&
+    (!selectedType || pdf.type === selectedType) &&
+    (!selectedStatus || pdf.status === selectedStatus) &&
+    (!searchQuery.trim() || `${pdf.fileName} ${pdf.subject} ${pdf.grade} ${pdf.type}`.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()))
+  );
+
+  const filteredTotalPages = Math.max(1, Math.ceil(filteredPdfData.length / 10));
+  const visiblePage = Math.min(currentPage, filteredTotalPages);
 
   const handleDeletePdf = async (id) => {
     if (window.confirm('هل أنت تأكد من حذف هذا الملف؟')) {
@@ -236,36 +261,19 @@ export default function PdfManagementPage() {
           <select
             value={selectedLevel}
             onChange={(e) => setSelectedLevel(e.target.value)}
-            className="bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer font-medium"
+            className="max-w-40 bg-surface border border-border text-text-primary rounded-xl px-2.5 py-2.5 focus:outline-none cursor-pointer font-medium"
           >
-            <option value="">كل المستويات</option>
-            <option value="10">الصف العاشر</option>
-            <option value="11">الصف الحادي عشر</option>
-            <option value="12">الصف الثاني عشر</option>
-          </select>
-
-          <select
-            value={selectedSubject}
-            onChange={(e) => setSelectedSubject(e.target.value)}
-            className="bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer font-medium"
-          >
-            <option value="">كل المواد</option>
-            <option value="math">الرياضيات</option>
-            <option value="physics">الفيزياء</option>
-            <option value="chemistry">الكيمياء</option>
+            <option value="">كل الصفوف</option>
+            {gradeOptions.map((grade) => <option key={grade.id} value={grade.id}>{grade.label}</option>)}
           </select>
 
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer font-medium"
+            className="max-w-40 bg-surface border border-border text-text-primary rounded-xl px-2.5 py-2.5 focus:outline-none cursor-pointer font-medium"
           >
             <option value="">كل الأنواع</option>
-            <option value="mothekra">مذكرة</option>
-            <option value="work">أوراق عمل</option>
-            <option value="review">مراجعة</option>
-            <option value="exam">امتحانات</option>
-            <option value="summary">ملخصات</option>
+            {typeOptions.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
 
           <select
@@ -275,7 +283,7 @@ export default function PdfManagementPage() {
           >
             <option value="">الحالات</option>
             <option value="active">نشط</option>
-            <option value="pending">معلق</option>
+            <option value="inactive">غير نشط</option>
           </select>
 
           <button className="p-2.5 bg-surface border border-border rounded-xl text-text-secondary hover:bg-slate-100 transition-colors">
@@ -291,13 +299,13 @@ export default function PdfManagementPage() {
       </div>
 
       {/* 3. جدول داتا الـ PDF */}
-      <DataTable columns={columns} data={pdfData.slice((currentPage-1)*10,currentPage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={filteredPdfData.slice((visiblePage-1)*10,visiblePage*10)} isLoading={isLoading} />
 
       {/* 4. الباجينيشن الشامل */}
       <Pagination 
-        currentPage={currentPage}
-        totalPages={Math.max(1,Math.ceil(pdfData.length/10))}
-        totalItems={pdfData.length}
+        currentPage={visiblePage}
+        totalPages={filteredTotalPages}
+        totalItems={filteredPdfData.length}
         itemsPerPage={10}
         onPageChange={(page) => setCurrentPage(page)}
       />

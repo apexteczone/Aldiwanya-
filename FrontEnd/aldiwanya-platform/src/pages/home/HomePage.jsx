@@ -1,18 +1,14 @@
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
-  BookOpen,
   BriefcaseBusiness,
   ChartNoAxesCombined,
   ClipboardList,
-  CreditCard,
   FileText,
   Globe,
   GraduationCap,
-  Headphones,
   MonitorPlay,
   PlayCircle,
-  Star,
   UserRoundPlus,
   Users,
 } from "lucide-react";
@@ -27,8 +23,8 @@ import "./HomePage.css";
 
 const features = [
   [BriefcaseBusiness, "محتوى مسجل", "فيديوهات وشرح مبسط"],
+  [ChartNoAxesCombined, "متابعة مستمرة", "تابع تقدمك في الدروس"],
   [Globe, "دعم اللغة العربية", "تجربة عربية متكاملة"],
-  [CreditCard, "نظام اشتراكات مرن", "اختر الخطة المناسبة لك"],
   [FileText, "مكتبة PDF مجانية", "لجميع الزوار والطلاب"],
   [Users, "لوحات تحكم متكاملة", "للطلاب والمدرسين والإدارة"],
 ];
@@ -55,16 +51,10 @@ const trials = [
     action: "ابدأ التجربة",
   },
 ];
-const benefits = [
-  [BookOpen, "المحتوى الدراسي", "كل موادك في مكان واحد"],
-  [Star, "محتوى تعليمي", "دروس ومذكرات للمراجعة"],
-  [ChartNoAxesCombined, "متابعة مستمرة", "تابع تقدمك في الدروس"],
-  [Headphones, "تواصل مع المنصة", "نساعدك في رحلتك التعليمية"],
-];
 export default function HomePage() {
   const grades = useResource("/grades");
   const videos = useResource("/previews");
-  const { profile } = usePlatform();
+  const { settings } = usePlatform();
   return (
     <div className="reference-home">
       <section className="home-math-hero" aria-labelledby="home-title">
@@ -79,7 +69,7 @@ export default function HomePage() {
         <div className="site-container home-hero-inner">
           <div className="home-hero-copy hero-copy">
             <h1 id="home-title">
-              الديوانية <span>منصة تعليمية عربية</span>
+              الديوانية <span>منصة تعليمية</span>
             </h1>
             <p className="home-hero-tagline">
               تعلم بمرونة .. من أي مكان .. في أي وقت
@@ -119,6 +109,12 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+      <section className="home-live-stream site-container" aria-label="البث المباشر">
+        <div><MonitorPlay size={28} /><div><h2>البث المباشر</h2><p>انضم إلى البث التعليمي المباشر</p></div></div>
+        {settings?.general?.liveStreamUrl
+          ? <a className="site-button" href={settings.general.liveStreamUrl} target="_blank" rel="noopener noreferrer">مشاهدة البث <ArrowLeft size={18} /></a>
+          : <button className="site-button" type="button" disabled title="أضف رابط البث من إعدادات المنصة">رابط البث غير متاح حاليًا</button>}
       </section>
       <section className="home-trial home-dark" aria-labelledby="trial-title">
         <div className="site-container home-trial-layout">
@@ -169,7 +165,7 @@ export default function HomePage() {
           <div className="section-title home-section-title">
             <h2 id="grades-title">
               <GraduationCap />
-              المواد الدراسية
+              المحتوى التعليمي
             </h2>
           </div>
           <div className="home-grades-layout">
@@ -198,14 +194,14 @@ export default function HomePage() {
               </ResourceState>
             </div>
             <div className="home-grades-intro">
-              <h3>المواد الدراسية</h3>
+              <h3>المحتوى التعليمي</h3>
               <p>
                 اختر صفك واستكشف
                 <br />
                 المواد والدروس المتاحة
               </p>
               <Link className="site-button home-purple-button" to="/courses">
-                تصفح المراحل <ArrowLeft size={20} />
+                تصفح المحتوى <ArrowLeft size={20} />
               </Link>
             </div>
             <div className="home-math-art">
@@ -249,29 +245,14 @@ export default function HomePage() {
           </ResourceState>
         </div>
       </section>
-      <section className="home-benefits" aria-label="رحلتك مع الديوانية">
-        <div className="site-container home-benefits-grid">
-          {benefits.map(([Icon, title, text]) => (
-            <div className="home-benefit" key={title}>
-              <span>
-                <Icon size={27} />
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
       <section className="join-banner home-join">
         <h2>ابدأ رحلتك التعليمية الآن</h2>
         <p>
           انضم إلى الديوانية واستكشف الدروس والمذكرات التي تساعدك على التقدم
         </p>
-        <Link className="site-button" to={profile ? "/courses" : "/register"}>
+        <Link className="site-button" to="/register">
           <UserRoundPlus size={18} />
-          {profile ? "استكشف المحتوى التعليمي" : "إنشاء حساب مجاني"}
+          سجل الآن
         </Link>
       </section>
     </div>

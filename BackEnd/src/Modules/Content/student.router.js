@@ -9,7 +9,7 @@ import {visibleCourse,visibleLessons,toPublicLesson,assertPlaybackAccess} from '
 const router=Router();
 router.get('/previews',async(req,res)=>{
  const lessons=await visibleLessons();
- res.json({success:true,data:lessons.filter(l=>l.isFreePreview&&l.videoId).map(toPublicLesson)});
+ res.json({success:true,data:lessons.filter(l=>l.isFreePreview&&(l.videoId||l.videoUrl)).map(toPublicLesson)});
 });
 router.use('/student',authentication());
 router.get('/student/activity',async(req,res)=>{

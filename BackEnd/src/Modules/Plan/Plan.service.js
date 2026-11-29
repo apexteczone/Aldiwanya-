@@ -20,6 +20,7 @@ export const getActivePlans = async (
   try {
     const plans = await PlanModel.find({
       active: true,
+    durationMonths: { $ne: 12 },
     }).sort({
       durationMonths: 1,
     });

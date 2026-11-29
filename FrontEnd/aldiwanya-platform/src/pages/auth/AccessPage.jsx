@@ -26,6 +26,7 @@ export default function AccessPage({ register = false }) {
   const [values, setValues] = useState({
     fullName: "",
     email: "",
+    phoneCountryCode: "+965",
     phone: "",
     identifier: "",
     password: "",
@@ -64,7 +65,7 @@ export default function AccessPage({ register = false }) {
         await api.post("/auth/register", {
           fullName: values.fullName.trim(),
           email: values.email.trim(),
-          phoneNumber: "+965" + values.phone,
+          phoneNumber: values.phoneCountryCode + values.phone,
           password: values.password,
           confirmPassword: values.confirmPassword,
           termsAccepted: values.termsAccepted,
@@ -144,6 +145,22 @@ export default function AccessPage({ register = false }) {
                   <span>رقم الجوال</span>
                   <div className="input-wrap phone-input">
                     <Phone size={18} />
+                    <select
+                      name="phoneCountryCode"
+                      aria-label="مفتاح الدولة"
+                      value={values.phoneCountryCode}
+                      onChange={change}
+                      dir="ltr"
+                    >
+                      <option value="+965">🇰🇼 +965</option>
+                      <option value="+20">🇪🇬 +20</option>
+                      <option value="+966">🇸🇦 +966</option>
+                      <option value="+971">🇦🇪 +971</option>
+                      <option value="+974">🇶🇦 +974</option>
+                      <option value="+973">🇧🇭 +973</option>
+                      <option value="+968">🇴🇲 +968</option>
+                      <option value="+962">🇯🇴 +962</option>
+                    </select>
                     <input
                       name="phone"
                       aria-label="رقم الجوال"
@@ -153,11 +170,11 @@ export default function AccessPage({ register = false }) {
                       value={values.phone}
                       onChange={change}
                       required
-                      pattern="[569][0-9]{7}"
-                      maxLength={8}
+                      pattern="[0-9]{6,11}"
+                      minLength={6}
+                      maxLength={11}
                       autoComplete="tel-national"
                     />
-                    <span dir="ltr">🇰🇼 +965</span>
                   </div>
                 </label>
               </>
@@ -190,11 +207,11 @@ export default function AccessPage({ register = false }) {
                 "أعد إدخال كلمة المرور",
                 LockKeyhole,
                 "password",
-                { minLength: 12, maxLength: 72, autoComplete: "new-password" },
+                { minLength: 10, maxLength: 72, autoComplete: "new-password" },
               )}
             {register ? (
               <>
-                <small>كلمة المرور لا تقل عن 12 حرفًا.</small>
+                <small>كلمة المرور لا تقل عن 10 أحرف.</small>
                 <label className="checkbox-label">
                   <input
                     type="checkbox"

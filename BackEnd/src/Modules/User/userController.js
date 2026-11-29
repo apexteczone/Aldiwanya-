@@ -1,4 +1,4 @@
-import {getSubscriptions} from "../Subscription/subscription.service.js";
+// import {getSubscriptions} from "../Subscription/subscription.service.js"; // Billing is paused.
 import * as userServices from "./user.service.js";
 import {accountChanged} from './realtime.js';
 
@@ -14,7 +14,7 @@ export const getMyProfile = async (
     success: true,
     data: {
       user,
-      subscriptions: await getSubscriptions(req.user._id),
+      // subscriptions: await getSubscriptions(req.user._id), // Keep for later reactivation.
     },
   });
 };

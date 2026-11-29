@@ -29,11 +29,11 @@ export function getAdminSeedConfig(env = process.env) {
   }
   const result = Joi.object({
     email: Joi.string().trim().lowercase().email().required(),
-    password: Joi.string().min(12).max(72).pattern(/\S/).required(),
+    password: Joi.string().min(10).max(72).pattern(/\S/).required(),
     phoneNumber: Joi.string().pattern(/^\+965[569]\d{7}$/).required(),
   }).validate(values);
   if (result.error || Buffer.byteLength(values.password) > 72) {
-    throw new Error('Invalid admin seed values: use a valid email, Kuwait phone and a password of 12 characters to 72 UTF-8 bytes.');
+    throw new Error('Invalid admin seed values: use a valid email, Kuwait phone and a password of 10 characters to 72 UTF-8 bytes.');
   }
   return result.value;
 }

@@ -1,5 +1,5 @@
 // import React from 'react';
-import { Search, Calendar, ChevronDown } from 'lucide-react';
+import { Search, Calendar } from 'lucide-react';
 
 export const StudentsFilterBar = ({ filters, setFilters, onSearch }) => {
   return (
@@ -22,18 +22,6 @@ export const StudentsFilterBar = ({ filters, setFilters, onSearch }) => {
 
       {/* الفلاتر المنسدلة */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {/* الحالة */}
-        <select
-          value={filters.status}
-          onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-          className="bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 focus:outline-none cursor-pointer"
-        >
-          <option value="">كل الحالات</option>
-          <option value="active">نشط</option>
-          <option value="inactive">غير نشط</option>
-          <option value="pending">معلق</option>
-        </select>
-
         {/* المرحلة الدراسية */}
         <select
           value={filters.grade}
@@ -46,19 +34,15 @@ export const StudentsFilterBar = ({ filters, setFilters, onSearch }) => {
           <option value="12">الصف الثاني عشر</option>
         </select>
 
-        {/* فلتر الوقت */}
-        <button className="flex items-center gap-2 bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 hover:bg-slate-100 transition-colors">
+        <label className="flex items-center gap-2 bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5">
           <Calendar className="w-4 h-4 text-text-muted" />
-          <span>الوقت</span>
-          <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
-        </button>
-
-        {/* فلتر كل الوقت */}
-        <button className="flex items-center gap-2 bg-surface border border-border text-text-primary rounded-xl px-3 py-2.5 hover:bg-slate-100 transition-colors">
-          <Calendar className="w-4 h-4 text-text-muted" />
-          <span>كل الوقت</span>
-          <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
-        </button>
+          <select aria-label="فترة تسجيل الطلاب" value={filters.period || 'all'} onChange={(e) => setFilters({ ...filters, period: e.target.value })} className="bg-transparent outline-none cursor-pointer">
+            <option value="all">كل الوقت</option>
+            <option value="7">آخر 7 أيام</option>
+            <option value="30">آخر 30 يومًا</option>
+            <option value="90">آخر 90 يومًا</option>
+          </select>
+        </label>
       </div>
 
     </div>

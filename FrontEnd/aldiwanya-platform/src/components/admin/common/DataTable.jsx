@@ -25,7 +25,7 @@ export const DataTable = ({ columns, data, isLoading }) => {
             {data.map((row, rowIndex) => (
               <tr key={rowIndex} className="hover:bg-surface/50 transition-colors">
                 {columns.map((col, colIndex) => (
-                  <td key={colIndex} className={`p-3.5 align-middle ${col.cellClassName || ''}`}>
+                  <td key={colIndex} className={`p-3.5 align-middle text-slate-900 ${col.cellClassName || ''}`}>
                     {col.cell ? col.cell(row, rowIndex) : row[col.accessor]}
                   </td>
                 ))}

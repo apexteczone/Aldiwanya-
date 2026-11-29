@@ -19,6 +19,8 @@ import {
   GraduationCap,
   Headphones,
   LockKeyhole,
+  Mail,
+  Phone,
   Menu,
   Play,
   Search,
@@ -310,7 +312,10 @@ export function SocialButtons() {
   );
 }
 export function PlatformLayout() {
-  const { profile, logout } = usePlatform();
+  const { profile, settings, logout } = usePlatform();
+  const publicPhone = settings?.general?.phoneNumber ? `${settings.general.phoneCountryCode || ""}${settings.general.phoneNumber}` : "";
+  const publicEmail = settings?.general?.contactEmail;
+  const socialLinks = settings?.socialLinks || {};
   const navigate = useNavigate();
   const location = useLocation();
   const contentRef = useEntranceMotion(location.pathname);
@@ -349,8 +354,6 @@ export function PlatformLayout() {
             {[
               ["/", "الرئيسية"],
               ["/courses", "المحتوى التعليمي"],
-              ["/plans", "الاشتراكات"],
-              ["/library", "المكتبة المجانية"],
               ["/about", "عن المنصة"],
               ["/contact", "تواصل معنا"],
             ].map(([to, label]) => (
@@ -413,6 +416,7 @@ export function PlatformLayout() {
           </div>
         </div>
       </header>
+      {menu && <button className="site-nav-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenu(false)} />}
       <main ref={contentRef}>
         <Outlet />
       </main>
@@ -426,29 +430,45 @@ export function PlatformLayout() {
               استكشف المكتبة
             </Link>
           </div>
-          <div>
+          <div className="footer-support">
             <h3>الدعم</h3>
-            <Link to="/contact">الأسئلة الشائعة</Link>
+            <Link to="/contact">تواصل معنا</Link>
+            <Link to="/faq">الأسئلة الشائعة</Link>
             <Link to="/privacy">سياسة الخصوصية</Link>
             <Link to="/terms">شروط الاستخدام</Link>
+            <div className="footer-contact" aria-label="بيانات التواصل">
+              {publicPhone && <a href={`tel:${publicPhone}`}><Phone size={16} />{publicPhone}</a>}
+              {publicEmail && <a href={`mailto:${publicEmail}`}><Mail size={16} />{publicEmail}</a>}
+            </div>
           </div>
           <div>
             <h3>روابط سريعة</h3>
             <Link to="/">الرئيسية</Link>
             <Link to="/courses">المحتوى التعليمي</Link>
-            <Link to="/plans">الاشتراكات</Link>
             <Link to="/library">المكتبة المجانية</Link>
           </div>
           <div className="footer-brand">
             <Link to="/">
               <img src="/diwaniya-logo-white.png" alt="الديوانية" />
             </Link>
+            <div className="footer-social-links" aria-label="حسابات التواصل الاجتماعي">
+              {Object.entries({ facebook: "فيسبوك", instagram: "إنستغرام", youtube: "يوتيوب", x: "X", linkedin: "لينكدإن" }).filter(([key]) => typeof socialLinks[key] === "string" && socialLinks[key].trim()).map(([key, label]) => {
+                return <a key={key} href={socialLinks[key].trim()} target="_blank" rel="noopener noreferrer" aria-label={`افتح حساب ${label}`} title={label}><FooterSocialIcon platform={key} /></a>;
+              })}
+            </div>
             <p>جميع الحقوق محفوظة © {new Date().getFullYear()} الديوانية</p>
           </div>
         </div>
       </footer>
     </div>
   );
+}
+function FooterSocialIcon({ platform }) {
+  if (platform === "facebook") return <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1877F2"/><path fill="#fff" d="M22.2 34V21.8h4.1l.6-4.8h-4.7v-3.1c0-1.4.4-2.4 2.4-2.4h2.5V7.2c-.4-.1-1.9-.2-3.7-.2-3.7 0-6.2 2.2-6.2 6.4V17h-4.2v4.8h4.2V34z"/></svg>;
+  if (platform === "instagram") return <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="instagram-gradient" x1="4" y1="36" x2="36" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#FFB224"/><stop offset=".48" stopColor="#F52B76"/><stop offset="1" stopColor="#7656E8"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#instagram-gradient)"/><rect x="9" y="9" width="22" height="22" rx="7" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="27.2" cy="12.9" r="1.7" fill="#fff"/></svg>;
+  if (platform === "youtube") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="7" width="36" height="26" rx="8" fill="#FF0033"/><path d="m17 13 11 7-11 7z" fill="#fff"/></svg>;
+  if (platform === "linkedin") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="8" fill="#0A66C2"/><path fill="#fff" d="M10 16h5v15h-5zm2.5-7a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8M18 16h4.8v2.1h.1c.7-1.2 2.3-2.5 4.8-2.5 5.1 0 6.1 3.2 6.1 7.3V31h-5v-7.2c0-1.7 0-3.9-2.5-3.9s-2.9 1.8-2.9 3.8V31h-5z"/></svg>;
+  return <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111"/><path d="M10 9h5.8l14.2 22h-5.8zm19.8 0h-3.4L10 31h3.4z" fill="#fff"/></svg>;
 }
 export function AuthNotice() {
   return (
@@ -465,10 +485,7 @@ export function LockedContent() {
   return (
     <div className="site-empty">
       <LockKeyhole size={42} />
-      <h3>هذا المحتوى يتطلب اشتراكًا</h3>
-      <Link to="/plans" className="site-button">
-        عرض خطط الاشتراك
-      </Link>
+      <h3>هذا المحتوى غير متاح حاليًا</h3>
     </div>
   );
 }

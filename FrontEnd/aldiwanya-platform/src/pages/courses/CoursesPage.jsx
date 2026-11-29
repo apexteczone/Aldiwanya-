@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Grid2X2, List, RotateCcw, Search } from "lucide-react";
 import useResource from "../../hooks/useResource";
 import {
@@ -14,6 +14,7 @@ export default function CoursesPage() {
   const resource = useResource("/courses"),
     gradeResource = useResource("/grades"),
     [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const query = params.get("q") || "",
     grade = params.get("grade") || "",
     subject = params.get("subject") || "",
@@ -39,6 +40,10 @@ export default function CoursesPage() {
     );
   const pages = Math.ceil(filtered.length / 12),
     page = Math.max(1, Math.min(Number(params.get("page")) || 1, pages || 1));
+  useEffect(() => {
+    if (grade && !subject && !query && !resource.loading && !gradeResource.loading && filtered.length === 1)
+      navigate(`/courses/${filtered[0]._id}`, { replace: true });
+  }, [grade, subject, query, resource.loading, gradeResource.loading, filtered, navigate]);
   function update(key, value) {
     const next = new URLSearchParams(params);
     value ? next.set(key, value) : next.delete(key);

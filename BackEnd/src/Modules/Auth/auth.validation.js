@@ -17,16 +17,16 @@ export const userRegisterSchema =
 
     phoneNumber: joi
       .string()
-      .pattern(/^\+965[569]\d{7}$/)
+      .pattern(/^\+[1-9]\d{7,14}$/)
       .required()
       .messages({
         "string.pattern.base":
-          "Invalid Kuwait phone number",
+          "Enter a valid international phone number",
       }),
 
     password: joi
       .string()
-      .min(12)
+      .min(10)
       .max(72)
       .required(),
 
@@ -91,7 +91,7 @@ export const resetPasswordSchema =
 
     newPassword: joi
       .string()
-      .min(12)
+      .min(10)
       .max(72)
       .required(),
 

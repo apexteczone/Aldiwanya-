@@ -840,6 +840,17 @@
   font-size: 15px;
   line-height: 2.3;
 }
+.footer-contact {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+.footer-grid .footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
 .footer-grid .site-button {
   margin-top: 17px;
   font-size: 15px;
@@ -982,11 +993,18 @@
   padding: 7px 12px;
   width: 100%;
 }
-.phone-input > span {
+.phone-input select {
   border-right: 1px solid #d3e4f1;
-  padding-right: 11px;
+  padding: 0 9px;
   white-space: nowrap;
   font-size: 15px;
+  background: transparent;
+  color: #254563;
+  max-width: 116px;
+}
+.phone-input input {
+  min-width: 0;
+  flex: 1;
 }
 .form-options {
   display: flex;
@@ -1947,6 +1965,61 @@
 .info-content .site-button {
   margin-top: 15px;
 }
+.contact-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+}
+.contact-list a,
+.contact-list p {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 15px;
+  margin: 0;
+  direction: ltr;
+}
+.contact-list svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.temporary-contact { color: var(--text-muted); }
+.external-video-link {
+  display: flex;
+  min-height: 240px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #071d36;
+  color: white;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.global-whatsapp {
+  position: fixed;
+  z-index: 30;
+  bottom: 24px;
+  left: 24px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-items: center;
+  padding: 9px;
+  border-radius: 999px;
+  background: #25d366;
+  color: white;
+  box-shadow: 0 8px 26px #062d1b44;
+  transition: transform .2s, box-shadow .2s;
+}
+.global-whatsapp svg { display: block; width: 28px; height: 28px; }
+.global-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 10px 28px #062d1b55; }
+.global-whatsapp:focus-visible { outline: 3px solid #0b5; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .global-whatsapp { bottom: 15px; left: 14px; width: 42px; height: 42px; padding: 7px; }
+  .global-whatsapp svg { width: 27px; height: 27px; }
+}
 .support-books{width:145px;height:120px;object-fit:contain;order:2}
 .library-books{width:130px;height:105px;object-fit:contain;margin:0 auto 12px}
 .quote-books{width:135px;height:110px;object-fit:contain;margin:0 auto 12px}
@@ -2784,6 +2857,36 @@
 .lesson-player-controls button:disabled { opacity:.5;cursor:wait; }
 .lesson-player-controls button:focus-visible { outline:3px solid #61bbff;outline-offset:2px; }
 .player-status { padding:12px;color:#d3eaff;font-size:13px; }
+
+/* Local design updates: mobile navigation drawer, footer socials and live-stream action. */
+.footer-social-links{display:flex;align-items:center;gap:10px;margin:14px 0}
+.footer-social-links a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;text-decoration:none;transition:filter .2s,transform .2s}
+.footer-social-links a svg{display:block;width:100%;height:100%}
+.footer-social-links a:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.home-live-stream{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:26px;margin-bottom:26px;padding:22px 26px;border:1px solid #d7e9f7;border-radius:18px;background:linear-gradient(110deg,#eff8ff,#fff);box-shadow:0 8px 24px rgba(5,48,87,.08)}
+.home-live-stream>div{display:flex;align-items:center;gap:14px;color:#0877c9}
+.home-live-stream h2{margin:0;color:#092d50;font-size:20px}
+.home-live-stream p{margin:4px 0 0;color:#65809a}
+.home-live-stream .site-button{display:flex;align-items:center;gap:8px}
+.site-nav-backdrop{display:none}
+@media(max-width:1180px){
+  .site-header{position:relative;z-index:40}
+  .header-inner{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-areas:"menu brand account";align-items:center;gap:8px!important;min-height:72px}
+  .mobile-menu{grid-area:menu;display:grid!important;place-items:center;margin:0!important;order:initial;width:42px;height:42px;border:1px solid #d8e6f1;border-radius:12px;background:#fff;color:#0b426f}
+  .brand{grid-area:brand;justify-self:center}
+  .brand img{width:120px!important;height:50px!important;object-fit:contain}
+  .header-account{grid-area:account;display:flex;align-items:center;justify-self:end;margin:0!important;gap:6px}
+  .header-account>details>summary span{display:none}
+  .header-inner nav#site-navigation{display:flex!important;position:fixed;z-index:52;top:0;bottom:0;right:0;order:initial;width:min(84vw,340px);height:100dvh;overflow-y:auto;flex-direction:column;align-items:stretch;gap:5px;padding:82px 20px 24px;background:#fff;box-shadow:-16px 0 44px rgba(4,33,59,.2);transform:translateX(110%);transition:transform .24s ease}
+  .header-inner nav#site-navigation.open{transform:translateX(0)}
+  .header-inner nav#site-navigation a{display:flex;align-items:center;padding:14px 16px;border-radius:12px;font-size:16px}
+  .site-nav-backdrop{display:block;position:fixed;z-index:50;inset:0;border:0;background:rgba(3,20,38,.46)}
+  .header-search{display:none!important}
+}
+@media(max-width:600px){
+  .home-live-stream{align-items:stretch;flex-direction:column;padding:18px}
+  .home-live-stream .site-button{justify-content:center}
+}
 .player-status button { text-decoration:underline;margin-inline-start:8px; }
 .lesson-video-player:fullscreen { display:flex;flex-direction:column;justify-content:center; }
 .lesson-video-player:fullscreen .lesson-video-frame { max-height:calc(100vh - 70px); }

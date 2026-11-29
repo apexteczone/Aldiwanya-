@@ -26,7 +26,7 @@ export const Navbar = ({ onSearch, isMobileOpen, setIsMobileOpen }) => {
               setSearchQuery(e.target.value);
               onSearch?.(e.target.value);
             }}
-            placeholder="إبحث عن طالب، مادة، اشتراك..."
+            placeholder="إبحث عن طالب أو مادة..."
             className="w-full bg-navy-900 text-white text-xs sm:text-sm rounded-xl pr-10 pl-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 border border-border-dark placeholder:text-text-muted"
           />
           <Search className="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />

@@ -6,7 +6,7 @@ import {revokeRealtime} from '../User/realtime.js';
 
 export const changeAdminPasswordSchema = Joi.object({
   currentPassword: Joi.string().max(256).required(),
-  newPassword: Joi.string().min(12).max(72).pattern(/\S/).custom((value, helpers) =>
+  newPassword: Joi.string().min(10).max(72).pattern(/\S/).custom((value, helpers) =>
     Buffer.byteLength(value) > 72 ? helpers.error('string.max', {limit: 72}) : value).required(),
   confirmPassword: Joi.string().valid(Joi.ref('newPassword')).required(),
 });

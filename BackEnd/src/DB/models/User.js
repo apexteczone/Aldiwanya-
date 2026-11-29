@@ -59,6 +59,8 @@ const userSchema = new mongoose.Schema(
       type: Number,
       enum: [10, 11, 12],
     },
+    // Optional admin-granted preview access; kept separate from payment records.
+    manualAccessUntil: { type: Date, default: null },
   },
   {
     timestamps: true,

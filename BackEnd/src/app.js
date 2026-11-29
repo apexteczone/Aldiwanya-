@@ -15,28 +15,53 @@ import courseRouter from './Modules/Course/course.route.js';
 import lessonRouter from './Modules/Lesson/lesson.route.js';
 import pdfRouter from './Modules/PDF/pdf.router.js';
 import moduleRouter from './Modules/Module/module.controller.js';
-import planRouter from './Modules/Plan/Plan.controller.js';
+// import planRouter from './Modules/Plan/Plan.controller.js';
 import userRouter from './Modules/User/user.route.js';
 import contentRouter from './Modules/Content/content.controller.js';
 import libraryRouter from './Modules/Content/library.router.js';
-import createPaymentRouter from './Modules/Payment/paymentController.js';
-import {verifyPaymentIndexes} from './Modules/Payment/payment.service.js';
-import {paymentConfig} from './Modules/Payment/payment.config.js';
+// import createPaymentRouter from './Modules/Payment/paymentController.js';
+// import {verifyPaymentIndexes} from './Modules/Payment/payment.service.js';
+// import {paymentConfig} from './Modules/Payment/payment.config.js';
 import adminRouter from './Modules/Admin/adminController.js';
+import PlatformSettings from './DB/models/PlatformSettings.js';
 import studentRouter from './Modules/Content/student.router.js';
 import notificationRouter from './Modules/User/notification.router.js';
 import {verifyNotificationIndexes} from './Modules/User/notification.service.js';
 import globalErrorHandler from './utils/errorHandling/globalErrorHandler.js';
 export default async function bootstrap(app,express,{connect=true,paymentOptions}={}) {
- const {origins}=validateConfig();
+const { origins } = validateConfig();
+    const allowedOrigins = new Set([
+  ...origins,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://cwflw46v-5173.eun1.devtunnels.ms"
+]);
  if(connect) await connectDB();
  if(process.env.NODE_ENV==='production')await verifyNotificationIndexes();
- if(process.env.NODE_ENV==='production'&&paymentConfig().configured) await verifyPaymentIndexes();
+ // if(process.env.NODE_ENV==='production'&&paymentConfig().configured) await verifyPaymentIndexes();
  app.disable('x-powered-by');
  if(process.env.TRUST_PROXY_HOPS) app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS));
  app.use(helmet({referrerPolicy:{policy:'strict-origin-when-cross-origin'},crossOriginResourcePolicy:{policy:'same-site'},contentSecurityPolicy:{directives:{scriptSrc:["'self'",'https://www.youtube.com','https://s.ytimg.com'],imgSrc:["'self'",'data:','blob:','https:'],mediaSrc:["'self'",'https:','blob:'],frameSrc:['https://www.youtube-nocookie.com','https://player.vimeo.com']}}}));
- app.use(cors({origin:(origin,cb)=>cb(origin&&!origins.includes(origin)?new Error('Origin not allowed',{cause:403}):null,true)}));
- app.use(express.json({limit:'128kb'}));
+app.use(cors({
+  origin: (origin, cb) => {
+    const allowed = !origin || allowedOrigins.has(origin);
+
+    console.log("CORS CHECK:", {
+      origin,
+      allowed
+    });
+
+    cb(
+      allowed
+        ? null
+        : new Error("Origin not allowed", { cause: 403 }),
+      allowed
+    );
+  },
+  credentials: true
+}));
+
+ app.use(express.json({ limit: '128kb' }));
  app.use(express.urlencoded({extended:false,limit:'128kb'}));
  app.get('/health',(req,res)=>res.status(mongoose.connection.readyState===1?200:503).json({ok:mongoose.connection.readyState===1}));
  app.use('/uploads/avatars',express.static(path.join(uploadRoot,'avatars'),{dotfiles:'deny',index:false,setHeaders:res=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');}}));
@@ -51,8 +76,12 @@ export default async function bootstrap(app,express,{connect=true,paymentOptions
  api.use('/auth',authLimit,authRouter);
  api.use('/user',userRouter);
  api.use('/notifications',notificationRouter);
- api.use('/plan',planRouter);
- api.use('/payments',createPaymentRouter(paymentOptions));
+ // api.use('/plan',planRouter); // Temporarily paused; keep its implementation for later.
+ api.get('/public/settings',async(req,res)=>{
+  const row=await PlatformSettings.findById('platform').select('general.contactEmail general.phoneCountryCode general.phoneNumber general.address general.liveStreamUrl general.whatsappUrl socialLinks').lean();
+  res.set('Cache-Control','no-store').json({success:true,data:row||{general:{},socialLinks:{}}});
+ });
+ // api.use('/payments',createPaymentRouter(paymentOptions)); // Temporarily paused; keep its implementation for later.
  api.use('/library',libraryRouter);
  const admin=express.Router();
  admin.use(authentication(),allowTo(['Admin']));

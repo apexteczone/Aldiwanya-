@@ -63,7 +63,7 @@ function AdminPasswordSettings() {
                   type="password"
                   name={name}
                   required
-                  minLength={name === "currentPassword" ? 1 : 12}
+                  minLength={name === "currentPassword" ? 1 : 10}
                   maxLength={name === "currentPassword" ? 256 : 72}
                   autoComplete={
                     name === "currentPassword"
@@ -78,7 +78,7 @@ function AdminPasswordSettings() {
                 />
               </label>
             ))}
-            <p className="text-sm">كلمة المرور الجديدة لا تقل عن 12 حرفًا.</p>
+            <p className="text-sm">كلمة المرور الجديدة لا تقل عن 10 أحرف.</p>
             {message && <p role="alert">{message}</p>}
             <button
               disabled={busy}
@@ -102,6 +102,8 @@ const initialGeneral = {
   phoneCountryCode: "+20",
   phoneNumber: "",
   address: "",
+  liveStreamUrl: "",
+  whatsappUrl: "",
 };
 const initialSocial = {
   facebook: "",
@@ -252,6 +254,7 @@ export default function SettingsPage() {
           websiteUrl: data.data.general.websiteUrl.replace(/^https:\/\//, ""),
         });
       else setSocialLinks(data.data.socialLinks);
+      window.dispatchEvent(new CustomEvent("platform-settings-updated", { detail: data.data }));
       setNotice(
         section === "general"
           ? "تم حفظ المعلومات الأساسية."
@@ -420,6 +423,17 @@ export default function SettingsPage() {
                 placeholder="أدخل عنوان التواصل"
                 autoComplete="street-address"
               />
+            </label>
+            <label className="platform-settings-row">
+              <span>رابط واتساب للتواصل</span>
+              <div>
+                <input name="whatsappUrl" type="url" dir="ltr" value={general.whatsappUrl} onChange={change} maxLength={2048} placeholder="https://wa.me/965XXXXXXXX" autoCapitalize="none" spellCheck={false} aria-describedby="settings-whatsapp-hint" />
+                <small id="settings-whatsapp-hint" className="mt-1 block text-xs text-slate-600">بعد حفظ الرابط يظهر شعار واتساب أسفل يسار صفحات الموقع ويفتح هذا الرابط عند الضغط عليه.</small>
+              </div>
+            </label>
+            <label className="platform-settings-row">
+              <span>رابط البث المباشر</span>
+              <input name="liveStreamUrl" type="url" dir="ltr" value={general.liveStreamUrl} onChange={change} maxLength={2048} placeholder="https://..." autoCapitalize="none" spellCheck={false} />
             </label>
             <div className="platform-settings-actions">
               <button type="submit" className="platform-settings-save">

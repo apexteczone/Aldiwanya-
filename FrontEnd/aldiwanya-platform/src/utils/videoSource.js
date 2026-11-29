@@ -47,7 +47,9 @@ export function videoSource(value) {
           }
         : null;
     }
-    return { kind: "file", src: url.href };
+    if (/\.(mp4|webm|ogv|ogg)(?:$|\?)/i.test(url.href))
+      return { kind: "file", src: url.href };
+    return { kind: "external", src: url.href };
   } catch {
     return null;
   }

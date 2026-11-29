@@ -17,12 +17,19 @@ async function resolveParents(data) {
 }
 function withVideo(data) {
   const {youtubeUrl,...fields}=data;
-  if(youtubeUrl !== undefined) fields.videoId=extractYouTubeVideoId(youtubeUrl);
+  if(youtubeUrl !== undefined) {
+    const id=extractYouTubeVideoId(youtubeUrl);
+    let parsed;
+    try { parsed=new URL(youtubeUrl); } catch {}
+    if(!parsed||parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port) throw new Error('أدخل رابط فيديو أو بث مباشر HTTPS صالحًا.',{cause:422});
+    fields.videoId=id||null;
+    fields.videoUrl=id?'':parsed.href;
+  }
   return fields;
 }
 export async function createLesson(data){
   const fields=withVideo(data);await resolveParents(fields);
-  if(!fields.videoId)throw new Error('رابط الفيديو مطلوب.',{cause:422});
+  if(!fields.videoId&&!fields.videoUrl)throw new Error('رابط الفيديو أو البث المباشر مطلوب.',{cause:422});
   const last=await Lesson.findOne({courseId:fields.courseId}).sort({position:-1});
   const lesson=await Lesson.create({...fields,position:fields.position??(last?last.position+1:0)});await notifyLesson(lesson);return lesson;
 }
@@ -30,7 +37,7 @@ export async function updateLesson(id,data){
   const lesson=await getLessonById(id);
   const fields={...lesson.toObject(),...withVideo(data)};
   await resolveParents(fields);
-  if(fields.status==='published'&&!fields.videoId)throw new Error('أضف رابط الفيديو قبل نشر الدرس.',{cause:422});
+  if(fields.status==='published'&&!fields.videoId&&!fields.videoUrl)throw new Error('أضف رابط الفيديو أو البث المباشر قبل نشر الدرس.',{cause:422});
   Object.assign(lesson,fields);await lesson.save();await notifyLesson(lesson);return lesson;
 }
 export async function deleteLesson(id){

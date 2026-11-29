@@ -49,7 +49,10 @@ export default function PasswordPage({ reset = false }) {
       );
       setDone(true);
     } catch (e) {
-      setError(errorMessage(e));
+      const message = e.response?.data?.error?.message;
+      setError(message === "Unable to send reset email"
+        ? "تعذر إرسال رابط الاستعادة. خدمة البريد الإلكتروني غير مهيأة على الخادم؛ يلزم ضبط SMTP_HOST وSMTP_USER وSMTP_PASS وMAIL_FROM."
+        : errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -87,7 +90,7 @@ export default function PasswordPage({ reset = false }) {
                       }
                       placeholder={label}
                       required
-                      minLength={reset ? 12 : undefined}
+                      minLength={reset ? 10 : undefined}
                       maxLength={reset ? 72 : undefined}
                       autoComplete={reset ? "new-password" : "email"}
                     />
