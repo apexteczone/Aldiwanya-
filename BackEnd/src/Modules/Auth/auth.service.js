@@ -237,6 +237,11 @@ export const forgotPassword = async (req, res, next) => {
       resetUrl,
     });
   } catch (error) {
+    try {
+      await PasswordResetTokenModel.deleteOne({tokenHash});
+    } catch (cleanupError) {
+      console.error("Failed to clear undelivered password-reset token.", cleanupError);
+    }
     return next(
       new Error("Unable to send reset email", {
         cause: 503,

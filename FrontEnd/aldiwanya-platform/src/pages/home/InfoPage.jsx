@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { Globe, Mail, MapPin, Phone } from "lucide-react";
-import { Hero } from "../../components/common/PlatformUI";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { FooterSocialIcon, Hero } from "../../components/common/PlatformUI";
 import usePlatform from "../../hooks/usePlatform";
 const titles = {
   about: "عن الديوانية",
@@ -49,11 +49,11 @@ export default function InfoPage({ type }) {
   const socialLinks = settings?.socialLinks || {};
   const phone = general.phoneNumber ? `${general.phoneCountryCode || ""}${general.phoneNumber}` : "";
   const contacts = [
-    ["فيسبوك", socialLinks.facebook, Globe],
-    ["إنستغرام", socialLinks.instagram, Globe],
-    ["يوتيوب", socialLinks.youtube, Globe],
-    ["X", socialLinks.x, null],
-    ["لينكدإن", socialLinks.linkedin, Globe],
+    ["facebook", "فيسبوك", socialLinks.facebook],
+    ["instagram", "إنستغرام", socialLinks.instagram],
+    ["youtube", "يوتيوب", socialLinks.youtube],
+    ["x", "X", socialLinks.x],
+    ["linkedin", "لينكدإن", socialLinks.linkedin],
   ];
   return (
     <>
@@ -81,9 +81,9 @@ export default function InfoPage({ type }) {
                 {general.contactEmail && <a href={`mailto:${general.contactEmail}`}><Mail />{general.contactEmail}</a>}
                 {phone && <a href={`tel:${phone}`}><Phone />{phone}</a>}
                 {general.address && <p><MapPin />{general.address}</p>}
-                {contacts.filter(([, url]) => url).map(([label, url, Icon]) => <a key={label} href={url} target="_blank" rel="noreferrer">{Icon ? <Icon /> : <span aria-hidden="true">𝕏</span>}{label}</a>)}
+                {contacts.filter(([, , url]) => typeof url === "string" && url.trim()).map(([platform, label, url]) => <a className="contact-social" key={platform} href={url.trim()} target="_blank" rel="noopener noreferrer"><FooterSocialIcon platform={platform} /><span>{label}</span></a>)}
               </div>
-              {!general.contactEmail && !phone && !general.address && !contacts.some(([, url]) => url) && <div className="temporary-contact" aria-label="بيانات تواصل مؤقتة"><p>رقم الهاتف وواتساب: ستُضاف البيانات الرسمية قريبًا.</p><p>فيسبوك، إنستغرام، يوتيوب، X، لينكدإن: ستُضاف الروابط الرسمية قريبًا.</p></div>}
+              {!general.contactEmail && !phone && !general.address && !contacts.some(([, , url]) => url) && <div className="temporary-contact" aria-label="بيانات تواصل مؤقتة"><p>رقم الهاتف وواتساب: ستُضاف البيانات الرسمية قريبًا.</p><p>فيسبوك، إنستغرام، يوتيوب، X، لينكدإن: ستُضاف الروابط الرسمية قريبًا.</p></div>}
               <Link className="site-button" to="/faq">الأسئلة الشائعة</Link>
             </>
           ) : type === "faq" ? (

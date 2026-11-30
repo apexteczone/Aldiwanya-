@@ -5,7 +5,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -321,6 +321,41 @@ export function PlatformLayout() {
   const contentRef = useEntranceMotion(location.pathname);
   const [menu, setMenu] = useState(false),
     [search, setSearch] = useState("");
+  const accountMenuRef = useRef(null),
+    accountCloseTimerRef = useRef(null);
+  function closeAccountMenu() {
+    window.clearTimeout(accountCloseTimerRef.current);
+    accountCloseTimerRef.current = null;
+    if (accountMenuRef.current) accountMenuRef.current.open = false;
+  }
+  function handleAccountMouseLeave() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    window.clearTimeout(accountCloseTimerRef.current);
+    accountCloseTimerRef.current = window.setTimeout(closeAccountMenu, 140);
+  }
+  useEffect(() => {
+    if (!menu) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMenu(false);
+    };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menu]);
+  useEffect(() => {
+    const closeOutside = (event) => {
+      if (!accountMenuRef.current?.contains(event.target)) closeAccountMenu();
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      window.clearTimeout(accountCloseTimerRef.current);
+    };
+  }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -383,23 +418,29 @@ export function PlatformLayout() {
           <div className="header-account">
             {profile&&<NotificationBell/>}
             {profile ? (
-              <details>
-                <summary>
+              <details
+                ref={accountMenuRef}
+                onMouseEnter={() => window.clearTimeout(accountCloseTimerRef.current)}
+                onMouseLeave={handleAccountMouseLeave}
+              >
+                <summary aria-label="قائمة حساب المستخدم">
                   <AccountAvatar user={profile.user} size={34}/>
-                  <span>{profile.user.fullName}</span>
+                  <span className="account-name">{profile.user.fullName}</span>
                 </summary>
                 <div className="account-menu">
                   <Link
-                    to={
-                      profile.user.role === "Admin"
-                        ? "/admin/dashboard"
-                        : "/dashboard"
-                    }
+                    to={profile.user.role === "Admin" ? "/admin/dashboard" : "/dashboard"}
+                    onClick={closeAccountMenu}
                   >
                     لوحة التحكم
                   </Link>
-                  <Link to="/account">حسابي</Link>
-                  <button onClick={signout}>تسجيل الخروج</button>
+                  <Link
+                    to={profile.user.role === "Admin" ? "/admin/settings" : "/account"}
+                    onClick={closeAccountMenu}
+                  >
+                    {profile.user.role === "Admin" ? "إعدادات حسابي" : "حسابي"}
+                  </Link>
+                  <button onClick={() => { closeAccountMenu(); signout(); }}>تسجيل الخروج</button>
                 </div>
               </details>
             ) : (
@@ -463,9 +504,10 @@ export function PlatformLayout() {
     </div>
   );
 }
-function FooterSocialIcon({ platform }) {
+export function FooterSocialIcon({ platform }) {
+  const instagramGradientId = `instagram-gradient-${useId().replace(/:/g, "")}`;
   if (platform === "facebook") return <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1877F2"/><path fill="#fff" d="M22.2 34V21.8h4.1l.6-4.8h-4.7v-3.1c0-1.4.4-2.4 2.4-2.4h2.5V7.2c-.4-.1-1.9-.2-3.7-.2-3.7 0-6.2 2.2-6.2 6.4V17h-4.2v4.8h4.2V34z"/></svg>;
-  if (platform === "instagram") return <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="instagram-gradient" x1="4" y1="36" x2="36" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#FFB224"/><stop offset=".48" stopColor="#F52B76"/><stop offset="1" stopColor="#7656E8"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#instagram-gradient)"/><rect x="9" y="9" width="22" height="22" rx="7" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="27.2" cy="12.9" r="1.7" fill="#fff"/></svg>;
+  if (platform === "instagram") return <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id={instagramGradientId} x1="4" y1="36" x2="36" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#FFB224"/><stop offset=".48" stopColor="#F52B76"/><stop offset="1" stopColor="#7656E8"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill={`url(#${instagramGradientId})`}/><rect x="9" y="9" width="22" height="22" rx="7" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" strokeWidth="2.5"/><circle cx="27.2" cy="12.9" r="1.7" fill="#fff"/></svg>;
   if (platform === "youtube") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="7" width="36" height="26" rx="8" fill="#FF0033"/><path d="m17 13 11 7-11 7z" fill="#fff"/></svg>;
   if (platform === "linkedin") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="8" fill="#0A66C2"/><path fill="#fff" d="M10 16h5v15h-5zm2.5-7a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8M18 16h4.8v2.1h.1c.7-1.2 2.3-2.5 4.8-2.5 5.1 0 6.1 3.2 6.1 7.3V31h-5v-7.2c0-1.7 0-3.9-2.5-3.9s-2.9 1.8-2.9 3.8V31h-5z"/></svg>;
   return <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111"/><path d="M10 9h5.8l14.2 22h-5.8zm19.8 0h-3.4L10 31h3.4z" fill="#fff"/></svg>;
