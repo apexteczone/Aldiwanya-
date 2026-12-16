@@ -131,7 +131,7 @@ export function CourseCard({ course, progress }) {
           </>
         )}
         <Link className="site-button light full" to={"/courses/" + course._id}>
-          {progress ? "متابعة التعلم" : "عرض المادة"}
+          {progress ? "متابعة التعلم" : "عرض الدروس"}
           <ArrowLeft size={15} />
         </Link>
       </div>
