@@ -477,10 +477,6 @@ export function PlatformLayout() {
             <Link to="/faq">الأسئلة الشائعة</Link>
             <Link to="/privacy">سياسة الخصوصية</Link>
             <Link to="/terms">شروط الاستخدام</Link>
-            <div className="footer-contact" aria-label="بيانات التواصل">
-              {publicPhone && <a href={`tel:${publicPhone}`}><Phone size={16} /><bdi dir="ltr">{publicPhone}</bdi></a>}
-              {publicEmail && <a href={`mailto:${publicEmail}`}><Mail size={16} /><bdi dir="ltr">{publicEmail}</bdi></a>}
-            </div>
           </div>
           <div>
             <h3>روابط سريعة</h3>
@@ -496,6 +492,10 @@ export function PlatformLayout() {
               {Object.entries({ facebook: "فيسبوك", instagram: "إنستغرام", youtube: "يوتيوب", x: "X", linkedin: "لينكدإن" }).filter(([key]) => typeof socialLinks[key] === "string" && socialLinks[key].trim()).map(([key, label]) => {
                 return <a key={key} href={socialLinks[key].trim()} target="_blank" rel="noopener noreferrer" aria-label={`افتح حساب ${label}`} title={label}><FooterSocialIcon platform={key} /></a>;
               })}
+            </div>
+            <div className="footer-contact" aria-label="بيانات التواصل">
+              {publicPhone && <a href={`tel:${publicPhone}`}><Phone size={16} /><bdi dir="ltr">{publicPhone}</bdi></a>}
+              {publicEmail && <a href={`mailto:${publicEmail}`}><Mail size={16} /><bdi dir="ltr">{publicEmail}</bdi></a>}
             </div>
             <p>جميع الحقوق محفوظة © {new Date().getFullYear()} الديوانية</p>
           </div>

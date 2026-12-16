@@ -60,8 +60,7 @@ export default function CoursesPage() {
         <div className="catalog-main">
           <div className="catalog-toolbar">
             <div>
-              <h2>{selectedGrade ? `دروس ${selectedGrade.name}` : "جميع الدروس"}</h2>
-              <p>{filtered.length} درس متاح</p>
+              <h2>دروس مادة الرياضيات</h2>
             </div>
             <div className="toolbar-options">
               <button
