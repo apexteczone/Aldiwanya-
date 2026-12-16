@@ -9,6 +9,7 @@ import { Pagination } from '../../components/admin/common/Pagination';
 export default function PaymentsPage() {
   const [filters, setFilters] = useState({ search: '', status: '', method: '', course: '' });
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
 
   const [paymentsData, setPaymentsData] = useState([]);
@@ -142,15 +143,16 @@ export default function PaymentsPage() {
       <PaymentsFilterBar filters={filters} setFilters={setFilters} />
 
       {/* 3. الجدول الريوزبول */}
-      <DataTable columns={columns} data={paymentsData.slice((currentPage-1)*10,currentPage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={paymentsData.slice((currentPage-1)*itemsPerPage,currentPage*itemsPerPage)} isLoading={isLoading} />
 
       {/* 4. شريط الترقيم والتنقل */}
       <Pagination 
         currentPage={currentPage}
-        totalPages={Math.max(1,Math.ceil(paymentsData.length/10))}
+        totalPages={Math.max(1,Math.ceil(paymentsData.length/itemsPerPage))}
         totalItems={paymentsData.length}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         onPageChange={(page) => setCurrentPage(page)}
+        onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
       />
 
     </div>

@@ -34,6 +34,7 @@ const getImageUrl = (imagePath) => {
 export default function CoursesManagementPage() {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -356,14 +357,15 @@ export default function CoursesManagementPage() {
         </div>
       </div>
 
-      <DataTable columns={columns} data={filteredCourses.slice((currentPage-1)*10,currentPage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={filteredCourses.slice((currentPage-1)*itemsPerPage,currentPage*itemsPerPage)} isLoading={isLoading} />
 
       <Pagination 
         currentPage={currentPage}
-        totalPages={Math.max(1,Math.ceil(filteredCourses.length/10))}
+        totalPages={Math.max(1,Math.ceil(filteredCourses.length/itemsPerPage))}
         totalItems={filteredCourses.length}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         onPageChange={(page) => setCurrentPage(page)}
+        onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
       />
     </div>
   );

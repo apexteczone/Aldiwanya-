@@ -1,76 +1,169 @@
 import UserModel from "../../DB/models/User.js";
 import { hash, compare } from "../../utils/hashing/hashing.js";
 import PasswordResetTokenModel from "../../DB/models/PasswordResetToken.js";
+import PendingEmailVerificationModel from "../../DB/models/PendingEmailVerification.js";
 import crypto from "crypto";
 import { generateToken } from "../../utils/token/token.js";
-import { sendPasswordResetEmail } from "../../utils/Email/email.js";
+import { sendEmailVerificationCode, sendPasswordResetEmail } from "../../utils/Email/email.js";
 import {enqueueNotification} from '../User/notification.service.js';
 import {revokeRealtime} from '../User/realtime.js';
 
-// REGISTER
+export async function verifyEmailVerificationIndexes() {
+  let indexes = [];
+  try {
+    indexes = await PendingEmailVerificationModel.collection.indexes();
+  } catch (error) {
+    if (error.code !== 26) throw error;
+  }
+  const hasUniqueIndex = (field) => indexes.some((index) =>
+    index.unique && Object.keys(index.key).length === 1 && index.key[field] === 1,
+  );
+  const hasExpiryIndex = indexes.some((index) =>
+    Object.keys(index.key).length === 1 && index.key.expiresAt === 1 && index.expireAfterSeconds === 0,
+  );
+  if (!hasUniqueIndex("email") || !hasUniqueIndex("phoneNumber") || !hasExpiryIndex()) {
+    throw new Error("Email verification indexes are missing. Run the reviewed db:indexes step before production startup.");
+  }
+}
+
+const verificationCodeHash = (code) =>
+  crypto.createHmac("sha256", process.env.JWT_SECRET).update(code).digest("hex");
+
+const createVerificationCode = () => String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+
+const sendVerificationCode = async (pending) => {
+  const code = createVerificationCode();
+  const now = new Date();
+  const expiresInMinutes = Number(process.env.EMAIL_VERIFICATION_EXPIRES_MINUTES || 10);
+  pending.codeHash = verificationCodeHash(code);
+  pending.expiresAt = new Date(now.getTime() + expiresInMinutes * 60 * 1000);
+  pending.lastSentAt = now;
+  pending.attempts = 0;
+  await pending.save();
+
+  try {
+    await sendEmailVerificationCode({ email: pending.email, fullName: pending.fullName, code });
+  } catch (error) {
+    await PendingEmailVerificationModel.deleteOne({ _id: pending._id, codeHash: pending.codeHash });
+    throw error;
+  }
+};
+
+// Registration remains pending until the email address is verified.
 export const userRegister = async (req, res, next) => {
-  const { fullName, email, phoneNumber, password, termsAccepted } = req.body;
+  const { fullName, phoneNumber, password, termsAccepted } = req.body;
+  const email = req.body.email.trim().toLowerCase();
 
-  const existingEmail = await UserModel.findOne({
-    email,
-  });
-
-  if (existingEmail) {
-    return next(
-      new Error("Email already exists", {
-        cause: 409,
-      }),
-    );
+  if (await UserModel.exists({ email })) {
+    return next(new Error("Email already exists", { cause: 409 }));
+  }
+  if (await UserModel.exists({ phoneNumber })) {
+    return next(new Error("Phone number already exists", { cause: 409 }));
   }
 
-  const existingPhone = await UserModel.findOne({
+  let pending = await PendingEmailVerificationModel.findOne({ email });
+  const conflictingPhone = await PendingEmailVerificationModel.findOne({
     phoneNumber,
+    email: { $ne: email },
   });
-
-  if (existingPhone) {
-    return next(
-      new Error("Phone number already exists", {
-        cause: 409,
-      }),
-    );
+  if (conflictingPhone) {
+    return next(new Error("Phone number already has a pending registration", { cause: 409 }));
+  }
+  if (pending && Date.now() - pending.lastSentAt.getTime() < 60_000) {
+    return next(new Error("Please wait before requesting another verification code", { cause: 429 }));
   }
 
-  const passwordHash = hash({
-    plainText: password,
-  });
-
-  const user = await UserModel.create({
+  const pendingData = {
     fullName,
-
     email,
-
     phoneNumber,
-
-    passwordHash,
-
+    passwordHash: hash({ plainText: password }),
     termsAccepted,
-
-    role: "Student",
-
     termsVersion: "v1",
-  });
+  };
+  if (pending) Object.assign(pending, pendingData);
+  else pending = new PendingEmailVerificationModel(pendingData);
 
-  await enqueueNotification({_id:'registration:'+user._id,audience:'Admin',type:'student_registered',title:'طالب جديد',message:'انضم '+user.fullName+' إلى المنصة.',href:'/admin/students'});
+  try {
+    await sendVerificationCode(pending);
+  } catch (error) {
+    console.error("Failed to send signup email verification code.", error);
+    return next(new Error("Unable to send verification email", { cause: 503 }));
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Verification code sent",
+    data: { email, expiresInMinutes: Number(process.env.EMAIL_VERIFICATION_EXPIRES_MINUTES || 10) },
+  });
+};
+
+export const resendEmailVerificationCode = async (req, res, next) => {
+  const email = req.body.email.trim().toLowerCase();
+  const pending = await PendingEmailVerificationModel.findOne({ email });
+  if (!pending) return next(new Error("Registration request not found or expired", { cause: 404 }));
+  if (Date.now() - pending.lastSentAt.getTime() < 60_000) {
+    return next(new Error("Please wait before requesting another verification code", { cause: 429 }));
+  }
+
+  try {
+    await sendVerificationCode(pending);
+  } catch (error) {
+    console.error("Failed to resend signup email verification code.", error);
+    return next(new Error("Unable to send verification email", { cause: 503 }));
+  }
+
+  return res.status(200).json({ success: true, message: "Verification code sent" });
+};
+
+export const verifyEmail = async (req, res, next) => {
+  const email = req.body.email.trim().toLowerCase();
+  const pending = await PendingEmailVerificationModel.findOne({ email });
+  if (!pending || pending.expiresAt <= new Date()) {
+    if (pending) await PendingEmailVerificationModel.deleteOne({ _id: pending._id });
+    return next(new Error("Verification code is invalid or expired", { cause: 400 }));
+  }
+  if (pending.attempts >= 5) {
+    return next(new Error("Too many incorrect verification attempts", { cause: 429 }));
+  }
+
+  const expected = Buffer.from(pending.codeHash, "hex");
+  const actual = Buffer.from(verificationCodeHash(req.body.code), "hex");
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
+    pending.attempts += 1;
+    await pending.save();
+    return next(new Error("Verification code is incorrect", { cause: 400 }));
+  }
+
+  let user;
+  try {
+    user = await UserModel.create({
+      fullName: pending.fullName,
+      email: pending.email,
+      phoneNumber: pending.phoneNumber,
+      passwordHash: pending.passwordHash,
+      termsAccepted: pending.termsAccepted,
+      termsVersion: pending.termsVersion,
+      role: "Student",
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      await PendingEmailVerificationModel.deleteOne({ _id: pending._id });
+      return next(new Error("Email or phone number already exists", { cause: 409 }));
+    }
+    throw error;
+  }
+
+  await PendingEmailVerificationModel.deleteOne({ _id: pending._id });
+  await enqueueNotification({ _id: "registration:" + user._id, audience: "Admin", type: "student_registered", title: "طالب جديد", message: "انضم " + user.fullName + " إلى المنصة.", href: "/admin/students" });
+  const accessToken = generateToken({ id: user._id.toString(), role: user.role, tokenVersion: user.tokenVersion });
+
   return res.status(201).json({
     success: true,
-
     data: {
-      id: user._id,
-
-      fullName: user.fullName,
-
-      email: user.email,
-
-      phoneNumber: user.phoneNumber,
-
-      role: user.role,
-
-      createdAt: user.createdAt,
+      accessToken,
+      tokenType: "Bearer",
+      user: { id: user._id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role },
     },
   });
 };

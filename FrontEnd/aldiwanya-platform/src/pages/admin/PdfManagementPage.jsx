@@ -10,8 +10,6 @@ import {
   Search, 
   Filter, 
   Calendar, 
-  BarChart2, 
-  Edit3, 
   Trash2, 
   MoreVertical,
   FileCheck2
@@ -25,6 +23,7 @@ import { Pagination } from '../../components/admin/common/Pagination';
 export default function PdfManagementPage() {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
 
   // حالات الفلاتر والبحث
@@ -86,7 +85,7 @@ export default function PdfManagementPage() {
     (!searchQuery.trim() || `${pdf.fileName} ${pdf.subject} ${pdf.grade} ${pdf.type}`.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()))
   );
 
-  const filteredTotalPages = Math.max(1, Math.ceil(filteredPdfData.length / 10));
+  const filteredTotalPages = Math.max(1, Math.ceil(filteredPdfData.length / itemsPerPage));
   const visiblePage = Math.min(currentPage, filteredTotalPages);
 
   const handleDeletePdf = async (id) => {
@@ -152,20 +151,6 @@ export default function PdfManagementPage() {
       header: 'إجراءات',
       cell: (row) => (
         <div className="flex items-center gap-1.5">
-          <button 
-            title="الإحصائيات"
-            className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
-          >
-            <BarChart2 className="w-4 h-4" />
-          </button>
-          
-          <button 
-            title="تعديل الملف"
-            className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 transition-colors"
-          >
-            <Edit3 className="w-4 h-4" />
-          </button>
-
           <button 
             onClick={() => handleDeletePdf(row.id)}
             title="حذف الملف"
@@ -299,15 +284,16 @@ export default function PdfManagementPage() {
       </div>
 
       {/* 3. جدول داتا الـ PDF */}
-      <DataTable columns={columns} data={filteredPdfData.slice((visiblePage-1)*10,visiblePage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={filteredPdfData.slice((visiblePage-1)*itemsPerPage,visiblePage*itemsPerPage)} isLoading={isLoading} />
 
       {/* 4. الباجينيشن الشامل */}
       <Pagination 
         currentPage={visiblePage}
         totalPages={filteredTotalPages}
         totalItems={filteredPdfData.length}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         onPageChange={(page) => setCurrentPage(page)}
+        onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
       />
 
     </div>

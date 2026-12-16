@@ -54,7 +54,7 @@ export default function CoursesPage() {
     <>
       <Hero
         title={selectedGrade ? selectedGrade.name : "المحتوى التعليمي"}
-        subtitle={selectedGrade ? "استعرض مواد الصف واختر مادةً للاطلاع على دروسها" : "اكتشف عالمًا من المعرفة مع موادنا التعليمية المسجلة"}
+        subtitle={selectedGrade ? "استعرض مواد الصف واختر مادةً للاطلاع على دروسها" : "اكتشف عالماً من المعرفة"}
         compact
       />
       <section className="site-container catalog-layout section">

@@ -35,7 +35,10 @@ export default function AccessPage({ register = false }) {
     rememberMe: true,
   });
   const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false),
+    [verificationStep, setVerificationStep] = useState(false),
+    [verificationCode, setVerificationCode] = useState("");
   const change = (e) =>
     setValues({
       ...values,
@@ -55,13 +58,14 @@ export default function AccessPage({ register = false }) {
   async function submit(e) {
     e.preventDefault();
     setError("");
-    if (register && values.password !== values.confirmPassword) {
+    setMessage("");
+    if (register && !verificationStep && values.password !== values.confirmPassword) {
       setError("تأكيد كلمة المرور غير مطابق");
       return;
     }
     setBusy(true);
     try {
-      if (register)
+      if (register && !verificationStep) {
         await api.post("/auth/register", {
           fullName: values.fullName.trim(),
           email: values.email.trim(),
@@ -70,6 +74,16 @@ export default function AccessPage({ register = false }) {
           confirmPassword: values.confirmPassword,
           termsAccepted: values.termsAccepted,
         });
+        setVerificationStep(true);
+        setMessage("أرسلنا رمز تأكيد إلى بريدك الإلكتروني. أدخله لإكمال إنشاء الحساب.");
+        return;
+      }
+      if (register) {
+        await api.post("/auth/verify-email", {
+          email: values.email.trim(),
+          code: verificationCode,
+        });
+      }
       const result = await login({
         identifier: register ? values.email.trim() : values.identifier.trim(),
         password: values.password,
@@ -79,6 +93,19 @@ export default function AccessPage({ register = false }) {
         !next && result.user.role === "Admin" ? "/admin/dashboard" : destination,
         { replace: true },
       );
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function resendVerificationCode() {
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      await api.post("/auth/register/resend-code", { email: values.email.trim() });
+      setMessage("أرسلنا رمز تأكيد جديد إلى بريدك الإلكتروني.");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -123,7 +150,38 @@ export default function AccessPage({ register = false }) {
             </p>
           </div>
           <form onSubmit={submit}>
-            {register ? (
+            {register && verificationStep ? (
+              <div className="email-verification-step">
+                <p>أدخل رمز التأكيد المكوّن من 6 أرقام الذي أرسلناه إلى:</p>
+                <strong dir="ltr">{values.email.trim()}</strong>
+                <label className="form-field">
+                  <span>رمز تأكيد البريد الإلكتروني</span>
+                  <div className="input-wrap">
+                    <Mail size={18} />
+                    <input
+                      name="verificationCode"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      minLength={6}
+                      maxLength={6}
+                      placeholder="000000"
+                      value={verificationCode}
+                      onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                      required
+                      dir="ltr"
+                    />
+                  </div>
+                </label>
+                <button className="text-button" type="button" onClick={resendVerificationCode} disabled={busy}>
+                  إعادة إرسال الرمز
+                </button>
+                <button className="text-button" type="button" onClick={() => { setVerificationStep(false); setVerificationCode(""); setError(""); setMessage(""); }}>
+                  تغيير بيانات التسجيل
+                </button>
+              </div>
+            ) : register ? (
               <>
                 {field(
                   "fullName",
@@ -195,7 +253,7 @@ export default function AccessPage({ register = false }) {
               LockKeyhole,
               "password",
               {
-                minLength: register ? 12 : 1,
+                minLength: register ? 10 : 1,
                 maxLength: 72,
                 autoComplete: register ? "new-password" : "current-password",
               },
@@ -245,16 +303,17 @@ export default function AccessPage({ register = false }) {
                 {error}
               </p>
             )}
+            {message && <p className="form-success" role="status">{message}</p>}
             <button className="site-button full" disabled={busy}>
               {busy
-                ? "جاري الإرسال…"
+                ? verificationStep ? "جاري التحقق…" : "جاري الإرسال…"
                 : register
-                  ? "إنشاء حساب"
+                  ? verificationStep ? "تأكيد البريد وإنشاء الحساب" : "إرسال رمز التأكيد"
                   : "تسجيل الدخول"}
               <ArrowLeft size={18} />
             </button>
           </form>
-          <SocialButtons />
+          {!verificationStep && <SocialButtons />}
           {register ? (
             <>
               <AuthNotice />

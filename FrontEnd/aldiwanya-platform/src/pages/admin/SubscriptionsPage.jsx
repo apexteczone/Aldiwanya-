@@ -15,6 +15,7 @@ export default function SubscriptionsPage() {
 function StudentSubscriptions() {
   const [filters, setFilters] = useState({ search: '', status: '', type: '', course: '' });
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [selectedSubscriptions, setSelectedSubscriptions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -206,15 +207,16 @@ function StudentSubscriptions() {
       <SubscriptionsFilterBar filters={filters} setFilters={setFilters} />
 
       {/* 3. الجدول الريوزبول */}
-      <DataTable columns={columns} data={subscriptionsData.slice((currentPage-1)*10,currentPage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={subscriptionsData.slice((currentPage-1)*itemsPerPage,currentPage*itemsPerPage)} isLoading={isLoading} />
 
       {/* 4. شريط الترقيم والتصفح */}
       <Pagination 
         currentPage={currentPage}
-        totalPages={Math.max(1,Math.ceil(subscriptionsData.length/10))}
+        totalPages={Math.max(1,Math.ceil(subscriptionsData.length/itemsPerPage))}
         totalItems={subscriptionsData.length}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         onPageChange={(page) => setCurrentPage(page)}
+        onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
       />
 
     </div>

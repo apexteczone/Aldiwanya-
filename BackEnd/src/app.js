@@ -10,6 +10,7 @@ import {validateConfig} from './config.js';
 import authentication,{allowTo} from './middlewares/authMiddleware.js';
 import {uploadRoot} from './middlewares/upload.middleware.js';
 import authRouter from './Modules/Auth/authController.js';
+import {verifyEmailVerificationIndexes} from './Modules/Auth/auth.service.js';
 import gradeRouter from './Modules/Grade/grade.route.js';
 import courseRouter from './Modules/Course/course.route.js';
 import lessonRouter from './Modules/Lesson/lesson.route.js';
@@ -37,7 +38,10 @@ const { origins } = validateConfig();
   "https://cwflw46v-5173.eun1.devtunnels.ms"
 ]);
  if(connect) await connectDB();
- if(process.env.NODE_ENV==='production')await verifyNotificationIndexes();
+ if(process.env.NODE_ENV==='production') {
+  await verifyNotificationIndexes();
+  await verifyEmailVerificationIndexes();
+ }
  // if(process.env.NODE_ENV==='production'&&paymentConfig().configured) await verifyPaymentIndexes();
  app.disable('x-powered-by');
  if(process.env.TRUST_PROXY_HOPS) app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS));

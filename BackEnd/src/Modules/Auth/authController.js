@@ -12,6 +12,16 @@ router.post("/register",
     asyncHandler(authServices.userRegister)
 );
 
+router.post("/register/resend-code",
+    validation(authValidation.resendVerificationCodeSchema),
+    asyncHandler(authServices.resendEmailVerificationCode)
+);
+
+router.post("/verify-email",
+    validation(authValidation.emailVerificationSchema),
+    asyncHandler(authServices.verifyEmail)
+);
+
 // Login
 
 router.post(

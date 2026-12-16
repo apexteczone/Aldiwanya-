@@ -478,8 +478,8 @@ export function PlatformLayout() {
             <Link to="/privacy">سياسة الخصوصية</Link>
             <Link to="/terms">شروط الاستخدام</Link>
             <div className="footer-contact" aria-label="بيانات التواصل">
-              {publicPhone && <a href={`tel:${publicPhone}`}><Phone size={16} />{publicPhone}</a>}
-              {publicEmail && <a href={`mailto:${publicEmail}`}><Mail size={16} />{publicEmail}</a>}
+              {publicPhone && <a href={`tel:${publicPhone}`}><Phone size={16} /><bdi dir="ltr">{publicPhone}</bdi></a>}
+              {publicEmail && <a href={`mailto:${publicEmail}`}><Mail size={16} /><bdi dir="ltr">{publicEmail}</bdi></a>}
             </div>
           </div>
           <div>

@@ -127,9 +127,9 @@ export function CourseView({ course, preview=false, initialLessonId }) {
                 <span>{course.durationHours} ساعة</span>
               )}
             </div>
-            {!preview && <Link className="site-button full" to={`/courses/${course._id}/preview`}>
+            {/* {!preview && <Link className="site-button full" to={`/courses/${course._id}/preview`}>
               تصفح دروس المادة
-            </Link>}
+            </Link>} */}
           </div>
           <div className="soft-panel">
             <h3>محتوى مجاني متاح</h3>

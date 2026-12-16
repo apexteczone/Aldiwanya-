@@ -104,3 +104,18 @@ please ignore this email.
     });
 
   };
+
+export const sendEmailVerificationCode = async ({ email, fullName, code }) => {
+  const safeName = String(fullName).replace(/[&<>"']/g, (character) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
+  );
+  const expiresInMinutes = Number(process.env.EMAIL_VERIFICATION_EXPIRES_MINUTES || 10);
+
+  await transporter.sendMail({
+    from: process.env.MAIL_FROM,
+    to: email,
+    subject: "ديوانية | تأكيد البريد الإلكتروني",
+    text: `مرحبًا ${fullName}،\n\nرمز تأكيد بريدك الإلكتروني هو: ${code}\n\nتنتهي صلاحية الرمز خلال ${expiresInMinutes} دقائق. إذا لم تطلب إنشاء حساب، تجاهل هذه الرسالة.`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><h2>تأكيد البريد الإلكتروني</h2><p>مرحبًا ${safeName}،</p><p>استخدم الرمز التالي لتأكيد بريدك الإلكتروني وإنشاء حسابك:</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${code}</p><p>تنتهي صلاحية الرمز خلال ${expiresInMinutes} دقائق.</p><p>إذا لم تطلب إنشاء حساب، تجاهل هذه الرسالة.</p></div>`,
+  });
+};

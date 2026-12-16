@@ -850,8 +850,10 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
+.footer-contact a bdi { min-width: 0; direction: ltr; unicode-bidi: isolate; text-align: right; }
+.footer-contact a[href^="mailto:"] bdi { overflow-wrap: anywhere; }
 .footer-grid .site-button {
   margin-top: 17px;
   font-size: 15px;
@@ -1054,6 +1056,19 @@
   color: #147453;
   border: 1px solid #bfe7d5;
 }
+.email-verification-step { display: grid; gap: 12px; }
+.email-verification-step > p { margin: 0; }
+.email-verification-step > strong { color: var(--text-primary); overflow-wrap: anywhere; }
+.email-verification-step .text-button {
+  justify-self: start;
+  padding: 2px 0;
+  color: var(--primary, #087bd2);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.email-verification-step .text-button:disabled { opacity: .6; cursor: wait; }
 .divider {
   display: flex;
   align-items: center;
@@ -2319,6 +2334,7 @@
   }
 }
 @media (max-width: 560px) {
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .platform {
     font-size: 15px;
   }

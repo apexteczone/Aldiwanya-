@@ -1,13 +1,13 @@
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 
-export const Pagination = ({ currentPage, totalPages, totalItems, itemsPerPage, onPageChange }) => {
+export const Pagination = ({ currentPage, totalPages, totalItems, itemsPerPage, onPageChange, onItemsPerPageChange }) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-border rounded-2xl p-3 text-xs text-text-muted shadow-xs">
       
       {/* تحديد عدد العناصر */}
       <div className="flex items-center gap-2">
         <span>عرض</span>
-        <select value={itemsPerPage || 10} disabled className="bg-surface border border-border text-text-primary rounded-lg px-2 py-1 focus:outline-none">
+        <select value={itemsPerPage || 10} onChange={(event) => onItemsPerPageChange?.(Number(event.target.value))} disabled={!onItemsPerPageChange} aria-label="عدد العناصر المعروضة" className="bg-surface border border-border text-text-primary rounded-lg px-2 py-1 focus:outline-none enabled:cursor-pointer disabled:opacity-70">
           <option value="10">10</option>
           <option value="25">25</option>
           <option value="50">50</option>

@@ -9,6 +9,7 @@ import { Pagination } from '../../components/admin/common/Pagination';
 export default function StudentsPage() {
   const [filters, setFilters] = useState({ search: '', grade: '', period: 'all' });
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [viewingStudent, setViewingStudent] = useState(null);
@@ -121,7 +122,7 @@ export default function StudentsPage() {
       ),
       className: 'w-8 text-center'
     },
-    { header: '#', cell: (_row, index) => (currentPage - 1) * 10 + index + 1, className: 'w-10 text-center font-bold text-text-muted' },
+    { header: '#', cell: (_row, index) => (currentPage - 1) * itemsPerPage + index + 1, className: 'w-10 text-center font-bold text-text-muted' },
     {
       header: 'اسم الطالب',
       cell: (row) => (
@@ -187,15 +188,16 @@ export default function StudentsPage() {
       <StudentsFilterBar filters={filters} setFilters={(value) => { setCurrentPage(1); setFilters(value); }} />
 
       {/* 3. جدول البيانات الموحد */}
-      <DataTable columns={columns} data={studentsData.slice((currentPage-1)*10,currentPage*10)} isLoading={isLoading} />
+      <DataTable columns={columns} data={studentsData.slice((currentPage-1)*itemsPerPage,currentPage*itemsPerPage)} isLoading={isLoading} />
 
       {/* 4. الترقيم والتصفح */}
       <Pagination 
         currentPage={currentPage}
-        totalPages={Math.max(1,Math.ceil(studentsData.length/10))}
+        totalPages={Math.max(1,Math.ceil(studentsData.length/itemsPerPage))}
         totalItems={studentsData.length}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         onPageChange={(page) => setCurrentPage(page)}
+        onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
       />
 
       {editingStudent && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingEdit) setEditingStudent(null); }}>

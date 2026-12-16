@@ -52,6 +52,15 @@ export const userRegisterSchema =
 
   });
 
+export const emailVerificationSchema = joi.object({
+  email: joi.string().trim().lowercase().email().required(),
+  code: joi.string().pattern(/^\d{6}$/).required(),
+});
+
+export const resendVerificationCodeSchema = joi.object({
+  email: joi.string().trim().lowercase().email().required(),
+});
+
 
 export const userLoginSchema =
   joi.object({
