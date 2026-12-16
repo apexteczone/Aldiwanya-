@@ -94,6 +94,17 @@ export default function AccessPage({ register = false }) {
         { replace: true },
       );
     } catch (e) {
+      const apiError = e.response?.data?.error?.message;
+      if (
+        register &&
+        !verificationStep &&
+        e.response?.status === 429 &&
+        apiError === "Please wait before requesting another verification code"
+      ) {
+        setVerificationStep(true);
+        setMessage("رمز التأكيد أُرسل بالفعل. أدخل الرمز من بريدك الإلكتروني، ويمكنك طلب رمز جديد بعد دقيقة.");
+        return;
+      }
       setError(errorMessage(e));
     } finally {
       setBusy(false);
