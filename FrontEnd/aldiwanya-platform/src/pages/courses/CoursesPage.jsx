@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Grid2X2, List, RotateCcw, Search } from "lucide-react";
+import { Grid2X2, List, Search } from "lucide-react";
 import useResource from "../../hooks/useResource";
 import {
   CourseCard,
@@ -21,8 +21,7 @@ export default function CoursesPage() {
     sort = params.get("sort") || "newest";
   const [list, setList] = useState(false);
   const courses = resource.data || [],
-    grades = gradeResource.data || [],
-    subjects = [...new Set(courses.map((c) => c.subject).filter(Boolean))];
+    grades = gradeResource.data || [];
   const selectedGrade = grades.find((g) => g._id === grade);
   const filtered = courses
     .filter(
@@ -147,24 +146,6 @@ export default function CoursesPage() {
               </span>
             </button>
           ))}</ResourceState>
-          <h3>المواد التعليمية</h3>
-          <select
-            aria-label="المادة التعليمية"
-            value={subject}
-            onChange={(e) => update("subject", e.target.value)}
-          >
-            <option value="">جميع الدروس</option>
-            {subjects.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <button
-            className="site-button light full"
-            onClick={() => setParams({})}
-          >
-            <RotateCcw size={16} />
-            إعادة تعيين الفلاتر
-          </button>
         </aside>
       </section>
       <SupportBanner />
