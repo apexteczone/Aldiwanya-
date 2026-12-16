@@ -15,6 +15,7 @@ import {
 import api from "../../services/api";
 import VideoPlayer from "../../components/common/VideoPlayer";
 import { youtubeId, videoSource } from "../../utils/videoSource";
+import { Pagination } from "../../components/admin/common/Pagination";
 import {
   ReferenceHeader,
   ReferenceTable,
@@ -43,6 +44,8 @@ export default function LessonsManagementPage() {
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1),
+    [itemsPerPage, setItemsPerPage] = useState(10);
   const [file, setFile] = useState(null),
     [poster, setPoster] = useState(""),
     [preview, setPreview] = useState(null);
@@ -196,6 +199,12 @@ export default function LessonsManagementPage() {
     (l.title + " " + (l.courseId?.title || ""))
       .toLowerCase()
       .includes(search.toLowerCase()),
+  );
+  const totalPages = Math.max(1, Math.ceil(rows.length / itemsPerPage));
+  const visiblePage = Math.min(currentPage, totalPages);
+  const visibleRows = rows.slice(
+    (visiblePage - 1) * itemsPerPage,
+    visiblePage * itemsPerPage,
   );
   const previewId = preview?.videoId || youtubeId(form.youtubeUrl);
   return (
@@ -430,7 +439,10 @@ export default function LessonsManagementPage() {
       <ReferenceTable
         title="قائمة الدروس"
         search={search}
-        onSearch={setSearch}
+        onSearch={(value) => {
+          setSearch(value);
+          setCurrentPage(1);
+        }}
         label="البحث في الدروس..."
       >
         <table>
@@ -452,9 +464,9 @@ export default function LessonsManagementPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((l, i) => (
+            {visibleRows.map((l, i) => (
               <tr key={l._id}>
-                <td>{i + 1}</td>
+                <td>{(visiblePage - 1) * itemsPerPage + i + 1}</td>
                 <td>{l.title}</td>
                 <td>{l.courseId?.title || "—"}</td>
                 <td>
@@ -543,6 +555,17 @@ export default function LessonsManagementPage() {
           </tbody>
         </table>
       </ReferenceTable>
+      <Pagination
+        currentPage={visiblePage}
+        totalPages={totalPages}
+        totalItems={rows.length}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+        onItemsPerPageChange={(value) => {
+          setItemsPerPage(value);
+          setCurrentPage(1);
+        }}
+      />
     </div>
   );
 }
