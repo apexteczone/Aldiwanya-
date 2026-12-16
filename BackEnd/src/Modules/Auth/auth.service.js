@@ -21,7 +21,7 @@ export async function verifyEmailVerificationIndexes() {
   const hasExpiryIndex = indexes.some((index) =>
     Object.keys(index.key).length === 1 && index.key.expiresAt === 1 && index.expireAfterSeconds === 0,
   );
-  if (!hasUniqueIndex("email") || !hasUniqueIndex("phoneNumber") || !hasExpiryIndex()) {
+  if (!hasUniqueIndex("email") || !hasUniqueIndex("phoneNumber") || !hasExpiryIndex) {
     throw new Error("Email verification indexes are missing. Run the reviewed db:indexes step before production startup.");
   }
 }
