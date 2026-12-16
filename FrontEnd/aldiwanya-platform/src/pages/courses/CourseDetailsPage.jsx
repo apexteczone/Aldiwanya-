@@ -38,8 +38,7 @@ export default function CourseDetailsPage({ preview = false }) {
 export function CourseView({ course, preview=false, initialLessonId }) {
   const navigate=useNavigate();
   const { profile } = usePlatform(),
-    [params] = useSearchParams(),
-    [tab, setTab] = useState("intro");
+    [params] = useSearchParams();
   const [activity, setActivity] = useState(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
@@ -182,7 +181,7 @@ export function CourseView({ course, preview=false, initialLessonId }) {
               {message}
             </p>
           )}
-          {preview ? (
+          {preview && (
             <div className="soft-panel preview-callout">
               <Crown size={32} />
               <div>
@@ -192,47 +191,6 @@ export function CourseView({ course, preview=false, initialLessonId }) {
                 </p>
               </div>
             </div>
-          ) : (
-            <>
-              <div
-                className="course-tabs"
-                role="tablist"
-                aria-label="تفاصيل المادة"
-              >
-                {[
-                  ["intro", "مقدمة"],
-                  ["description", "الوصف"],
-                  ["lessons", "الدروس"],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    role="tab"
-                    aria-selected={tab === key}
-                    onClick={() => setTab(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="course-tab-content" role="tabpanel">
-                {tab === "lessons" ? (
-                  lessonList(lessons)
-                ) : (
-                  <>
-                    <h3>
-                      {tab === "intro" ? "مقدمة عن المادة" : "وصف المادة"}
-                    </h3>
-                    <p>
-                      {tab === "intro"
-                        ? lesson?.description ||
-                          course.description ||
-                          "لم يُضف وصف بعد."
-                        : course.description || "لم يُضف وصف بعد."}
-                    </p>
-                  </>
-                )}
-              </div>
-            </>
           )}
         </div>
         {!preview && (

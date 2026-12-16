@@ -61,8 +61,8 @@ export default function CoursesPage() {
         <div className="catalog-main">
           <div className="catalog-toolbar">
             <div>
-              <h2>{selectedGrade ? `مواد ${selectedGrade.name}` : "جميع المواد"}</h2>
-              <p>{filtered.length} مادة متاحة</p>
+              <h2>{selectedGrade ? `دروس ${selectedGrade.name}` : "جميع الدروس"}</h2>
+              <p>{filtered.length} درس متاح</p>
             </div>
             <div className="toolbar-options">
               <button
@@ -153,7 +153,7 @@ export default function CoursesPage() {
             value={subject}
             onChange={(e) => update("subject", e.target.value)}
           >
-            <option value="">جميع المواد</option>
+            <option value="">جميع الدروس</option>
             {subjects.map((s) => (
               <option key={s}>{s}</option>
             ))}
